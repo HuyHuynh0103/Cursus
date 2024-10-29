@@ -67,10 +67,17 @@
                        title="Detail">
                       <i class="fas fa-eye mr-1"></i> <span>Detail</span>
                     </a>
-                    <a class="btn btn-warning btn-sm d-flex align-items-center"
+
+                    <a class="btn btn-warning btn-sm mr-1 d-flex align-items-center"
                        th:href="@{'/course/update/' + ${course.courseId}}"
                        title="Update">
                       <i class="fas fa-edit mr-1"></i> <span>Update</span>
+                    </a>
+
+                    <a class="btn btn-success btn-sm d-flex align-items-center"
+                       th:href="@{'/chapter/'}"
+                       title="Add chapter">
+                      <i class="fas fa-edit mr-1"></i> <span>Add Chapter</span>
                     </a>
                   </td>
                 </tr>
