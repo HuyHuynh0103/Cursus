@@ -40,11 +40,14 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public Lesson saveLesson(LessonRequest request){
-        Lesson lesson = getLessonById(request.getLessonId());
+        Lesson lesson = new Lesson();
         // nếu chưa có lesson thì tạo mới
-        if (lesson == null) {
-            lesson = new Lesson();
-        }
+        if (request.getLessonId() != null && request.getLessonId() > 0) {
+            lesson = getLessonById(request.getLessonId());
+//            if (lesson == null) {
+//                throw new DataNotFoundException("LessonId Not Found");
+//            }
+        };
 
         // gán vào lesson: chuyen Request > Entity
         lesson.setTitle(request.getTitle());

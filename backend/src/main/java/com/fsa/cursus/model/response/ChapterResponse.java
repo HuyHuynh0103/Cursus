@@ -17,5 +17,5 @@ public class ChapterResponse implements Serializable {
     private String description;
     private Course course;
 
-    private List<Lesson> lessons = new ArrayList<>();
+    private List<LessonResponse> lessons = new ArrayList<>();
 }
