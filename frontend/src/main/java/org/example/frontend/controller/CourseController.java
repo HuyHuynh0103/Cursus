@@ -83,7 +83,9 @@ public class CourseController {
 
     @GetMapping("/add")
     public String addCourse(Model model) {
-        model.addAttribute("course", new CourseResponse());
+        CourseResponse courseResponse = new CourseResponse();
+        courseResponse.setCourseId(0L);
+        model.addAttribute("course",courseResponse);
         model.addAttribute("isUpdate", false);
         return "course-update";
     }

@@ -57,7 +57,15 @@ public class CourseController {
         Account account = customUserDetails.getAccount();
 
         Pageable pageable = PageRequest.of(currentPage - 1, size);
-        Page<Course> coursePage = courseService.getByAccount(account.getAccountId(), pageable);
+        Page<Course> coursePage = null;
+        String aa = account.getRole();
+        System.out.println(aa);
+        if (aa.equals("ADMIN")){
+            coursePage = courseService.getAllCourses(pageable);
+        }else {
+            coursePage = courseService.getByAccount(account.getAccountId(), pageable);
+        }
+
 
         ApiResponse response = new ApiResponse();
 
