@@ -59,11 +59,29 @@
 
                 <!-- // add dashboard menu item for STUDENT-->
                 <!-- Contact menu item, always shown for INSTRUCTOR -->
-                <li th:if="${userRole == 'INSTRUCTOR'}" class="nav-item">
+                <li th:if="${userRole == 'INSTRUCTOR' || userRole == 'ADMIN'}" class="nav-item">
                     <a class="nav-link" href="/#">
                         <i class="nav-icon fas fa-th"></i>
-                        <p>Course</p>
+                        <p>
+                            Course
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
                     </a>
+
+                    <ul class="nav nav-treeview">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/course/list">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>List Course</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/course/add">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Add Course</p>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
             </ul>
         </nav>
