@@ -43,4 +43,11 @@ public class Account implements Serializable {
 
     @Column(name = "reset_token")
     private String resetToken;
+
+    public Account() {
+
+    }
+    public Account(Long accountId) {
+        this.accountId = accountId;
+    }
 }

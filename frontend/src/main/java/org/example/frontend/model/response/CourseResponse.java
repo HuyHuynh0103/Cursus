@@ -16,4 +16,5 @@ public class CourseResponse {
     private int totalDuration;
     private double price;
 
+    private Long teacherId;
 }

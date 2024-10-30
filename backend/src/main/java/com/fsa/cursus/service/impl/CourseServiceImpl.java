@@ -46,12 +46,9 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public Course saveCourse(CourseRequest request) {
         Course course = null;
-        Account account = new Account();
+
         if (request.getCourseId() == 0) {
             course = new Course();
-            account.setAccountId(request.getTeacherId());
-            course.setAccount(account);
-            course.setCourseId(0L);
         }else{
             course = getCourseById(request.getCourseId());
         }
@@ -62,6 +59,7 @@ public class CourseServiceImpl implements CourseService {
         course.setSummary(request.getSummary());
         course.setPrice(request.getPrice());
         course.setTotalDuration(request.getTotalDuration());
+
 
         return courseRepository.save(course);
     }
