@@ -61,11 +61,13 @@ public class LessonController {
 
     // Tạo mới thông tin Lesson
     @PostMapping
-    public ResponseEntity createAndUpdateLesson(@Valid @RequestBody LessonRequest request,
+    public ResponseEntity<ApiResponse> createAndUpdateLesson(@Valid @RequestBody LessonRequest request,
                                      BindingResult bindingResult){
         // Nếu có lỗi
         if (bindingResult.hasErrors()){
-            return new ResponseEntity<>("Lỗi nhập liệu", HttpStatus.BAD_REQUEST);
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage("Lỗi nhập liệu");
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
         // Dùng service để lưu Lesson mới vào csdl
         Lesson result = lessonService.saveLesson(request);
