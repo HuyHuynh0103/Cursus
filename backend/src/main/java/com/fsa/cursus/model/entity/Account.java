@@ -26,12 +26,6 @@ public class Account implements Serializable {
     @Column(name = "full_name")
     private String fullName;
 
-  @Column(name = "email", unique = true)
-  private String email;
-
-  @Column(name = "password", nullable = false)
-  private String password;
-
     @Column(name = "password", nullable = false)
     private String password;
 
