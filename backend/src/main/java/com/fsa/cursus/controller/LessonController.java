@@ -3,6 +3,7 @@ package com.fsa.cursus.controller;
 
 
 import com.fsa.cursus.model.entity.Lesson;
+import com.fsa.cursus.model.mapper.LessonMapper;
 import com.fsa.cursus.model.request.LessonRequest;
 import com.fsa.cursus.model.response.ApiResponse;
 import com.fsa.cursus.service.LessonService;
@@ -25,6 +26,9 @@ public class LessonController {
     @Autowired
     private LessonService lessonService;
 
+    @Autowired
+    private LessonMapper lessonMapper;
+
     // Lấy tất cả danh sách theo paging
     @GetMapping
     public ResponseEntity<ApiResponse> getAll(@RequestParam(defaultValue = "1") Integer currentPage,
@@ -34,7 +38,7 @@ public class LessonController {
 
         //Tạo đối tượng ApiRespone để trả v kết quả
         ApiResponse apiResponse = new ApiResponse();
-        apiResponse.ok(lessonPage.getContent());
+        apiResponse.ok(lessonMapper.convertToDTO(lessonPage.getContent()));
         apiResponse.setPaginationMetadata(lessonPage.getTotalElements(), lessonPage.getTotalPages(), currentPage, size);
         // Trả về phản hồi với trạng thái HTTP OK (200)
         return new ResponseEntity<>(apiResponse, HttpStatus.OK);
@@ -42,7 +46,7 @@ public class LessonController {
 
     // Lấy thông tin theo lessonID
     @GetMapping(value = "/{lessonId}")
-    public ResponseEntity<Lesson> getLessonById(@PathVariable Long lessonId){
+    public ResponseEntity<ApiResponse> getLessonById(@PathVariable Long lessonId){
         Lesson lesson = lessonService.getLessonById(lessonId);
 
         if(lesson == null) {
@@ -50,36 +54,44 @@ public class LessonController {
             return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
         }
         // trả về 200
-        return new ResponseEntity<>(lesson, HttpStatus.OK);
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(lessonMapper.convertToDTO(lesson));
+        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
     // Tạo mới thông tin Lesson
     @PostMapping
-    public ResponseEntity createAndUpdateLesson(@Valid @RequestBody LessonRequest lesson,
+    public ResponseEntity createAndUpdateLesson(@Valid @RequestBody LessonRequest request,
                                      BindingResult bindingResult){
         // Nếu có lỗi
         if (bindingResult.hasErrors()){
             return new ResponseEntity<>("Lỗi nhập liệu", HttpStatus.BAD_REQUEST);
         }
         // Dùng service để lưu Lesson mới vào csdl
-        Lesson result = lessonService.saveLesson(lesson);
+        Lesson result = lessonService.saveLesson(request);
         // Trả về Lesson mới tạo với trạng thái 200
-        return new ResponseEntity<>(result, HttpStatus.OK);
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(lessonMapper.convertToDTO(result));
+        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
     // Cập nhật thông tin của lesson
     @PutMapping
-    public ResponseEntity<Lesson> updateLesson(@RequestBody LessonRequest lesson, @PathVariable Long lessonId, BindingResult bindingResult){
+    public ResponseEntity<ApiResponse> updateLesson(@RequestBody LessonRequest lesson, @PathVariable Long lessonId, BindingResult bindingResult){
         // gọi lại phương thức create trên
         return createAndUpdateLesson(lesson, bindingResult);
     }
 
     @DeleteMapping(value = "/{lessonId}")
-    public ResponseEntity<Lesson> deleteLesson(@PathVariable Long lessonId){
+    public ResponseEntity<ApiResponse> deleteLesson(@PathVariable Long lessonId){
         boolean temp = lessonService.deleteLessonById(lessonId);
+        ApiResponse apiResponse = new ApiResponse();
         if (temp) {
-            return new ResponseEntity<>(null, HttpStatus.OK);
+            apiResponse.setMessage("Delete sucess");
+            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+
         }
-        return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
+            apiResponse.setMessage("Delete fail");
+        return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
     }
 }

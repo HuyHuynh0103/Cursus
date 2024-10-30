@@ -40,16 +40,12 @@ public class ChapterController {
         Pageable pageable = PageRequest.of(currentPage -1, size);
         Page<Chapter> chapterPage = chapterService.getAllChapters(pageable);
 
-
-        ApiResponse response = new ApiResponse();
-
-        response.ok("OK", chapterMapper.convertToDTO(chapterPage.getContent()));
-        response.setPaginationMetadata(chapterPage.getTotalElements(),
-                chapterPage.getTotalPages(),
-                chapterPage.getNumber(),
-                chapterPage.getSize());
-
-        return ResponseEntity.ok(response);  // Trả về danh sách khóa học dưới dạng JSON
+        //Tạo đối tượng ApiRespone để trả v kết quả
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(chapterMapper.convertToDTO(chapterPage.getContent()));
+        apiResponse.setPaginationMetadata(chapterPage.getTotalElements(), chapterPage.getTotalPages(), currentPage, size);
+        // Trả về phản hồi với trạng thái HTTP OK (200)
+        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
 
     }
 
@@ -81,7 +77,9 @@ public class ChapterController {
         // Dùng service để lưu Chapter mới vào csdl
         Chapter result = chapterService.saveChapter(request);
         // Trả về Chapter mới tạo với trạng thái 200
-        return new ResponseEntity<>(result, HttpStatus.OK);
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(chapterMapper.convertToDTO(result));
+        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
 //    // Cập nhật thông tin của chapter
@@ -102,11 +100,14 @@ public class ChapterController {
 //    }
 
     @DeleteMapping(value = "/{chapterId}")
-    public ResponseEntity<Chapter> deleteChapter(@PathVariable Long chapterId){
+    public ResponseEntity<ApiResponse> deleteChapter(@PathVariable Long chapterId){
         boolean temp = chapterService.deleteChapterById(chapterId);
+        ApiResponse apiResponse = new ApiResponse();
         if (temp) {
+            apiResponse.setMessage("Delete sucess");
             return new ResponseEntity<>(null, HttpStatus.OK);
         }
+        apiResponse.setMessage("Delete fail");
         return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
     }
 }

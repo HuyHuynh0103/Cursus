@@ -1,6 +1,8 @@
 package com.fsa.cursus.model.mapper;
 
+import com.fsa.cursus.model.entity.Chapter;
 import com.fsa.cursus.model.entity.Lesson;
+import com.fsa.cursus.model.response.ChapterResponse;
 import com.fsa.cursus.model.response.LessonResponse;
 import jakarta.persistence.Column;
 import org.springframework.stereotype.Component;

@@ -36,7 +36,12 @@ public class ChapterServiceImpl implements ChapterService {
     @Override
     public Chapter saveChapter(ChapterRequest request){
         Chapter chapter = getChapterById(request.getChapterId());
-        if (chapter == null) {
+        if (request.getChapterId() != null) {
+            chapter = getChapterById(request.getChapterId());
+            if (chapter == null) {
+                throw new DataNotFoundException("ChapterId Not Found");
+            }
+        } else {
             chapter = new Chapter();
         }
 

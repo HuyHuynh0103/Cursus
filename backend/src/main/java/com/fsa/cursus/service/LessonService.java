@@ -12,6 +12,6 @@ public interface LessonService {
     public List<Lesson> findAll();
     Page<Lesson> getAllLessons(Pageable pageable);
     Lesson getLessonById(Long lessonId);
-    Lesson saveLesson(LessonRequest lesson);
+    Lesson saveLesson(LessonRequest request);
     boolean deleteLessonById(Long lessonId);
 }
