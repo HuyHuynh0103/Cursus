@@ -40,4 +40,5 @@ public class Account implements Serializable {
 
   @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
   private Set<Feedback> feedbacks = new HashSet<>();
+
 }
