@@ -26,6 +26,9 @@ public class Account implements Serializable {
   @Column(name = "username", unique = true)
   private String username;
 
+  @Column(name = "email", unique = true)
+  private String email;
+
   @Column(name = "password", nullable = false)
   private String password;
 
@@ -37,5 +40,4 @@ public class Account implements Serializable {
 
   @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
   private Set<Feedback> feedbacks = new HashSet<>();
-
 }
