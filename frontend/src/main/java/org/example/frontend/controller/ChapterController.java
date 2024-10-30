@@ -31,7 +31,7 @@ public class ChapterController {
         return "chapter-list";
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("detail/{chapterId}")
     public String getChapterById(@PathVariable Long id, Model model) {
         try {
             ApiResponse<ChapterResponse> response = chapterService.getChapterById(id);
@@ -43,15 +43,14 @@ public class ChapterController {
         return "chapter-update";
     }
 
-//    // Cũng không cần lắm, viết cho đủ vậy thôi à
-//    @GetMapping("/create")
-//    public String createChapter(Model model) {
-//        model.addAttribute("chapter", new ChapterResponse());
-//        model.addAttribute("isUpdate", false);
-//        return "chapter-update";
-//    }
+    @GetMapping("/create")
+    public String createChapter(Model model) {
+        model.addAttribute("chapter", new ChapterResponse());
+        model.addAttribute("isUpdate", false);
+        return "chapter-update";
+    }
 
-    @PostMapping
+    @PostMapping("/update")
     public String saveOrUpdateChapter(@ModelAttribute ChapterRequest chapterRequest, @RequestParam(required = false) Long id, Model model) {
         try {
             if (id != null) {
@@ -66,7 +65,7 @@ public class ChapterController {
         return "redirect:/chapter";
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{chapterId}")
     public String deleteChapter(@PathVariable Long id, Model model) {
         try {
             chapterService.deleteChapter(id);
