@@ -68,11 +68,13 @@ public class ChapterController {
 
     // Tạo mới thông tin chapter
     @PostMapping
-    public ResponseEntity createAndUpdateChapter(@Valid @RequestBody ChapterRequest request,
+    public ResponseEntity<ApiResponse> createAndUpdateChapter(@Valid @RequestBody ChapterRequest request,
                                      BindingResult bindingResult){
         // Nếu có lỗi
         if (bindingResult.hasErrors()){
-            return new ResponseEntity<>("Lỗi nhập liệu", HttpStatus.BAD_REQUEST);
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage("Lỗi nhập liệu");
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
         // Dùng service để lưu Chapter mới vào csdl
         Chapter result = chapterService.saveChapter(request);
