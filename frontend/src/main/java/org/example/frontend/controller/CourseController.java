@@ -26,6 +26,7 @@ public class CourseController {
     @Autowired
     private CourseService courseService;
 
+
     @GetMapping("/list")
     public String getAllCourse(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage,
                                             @RequestParam(required = false, defaultValue = "5") Integer pageSize,
@@ -60,6 +61,7 @@ public class CourseController {
         }
     }
 
+//  Get course detail
     @GetMapping("/detail/{courseId}")
     public String getCourseById(@PathVariable("courseId") Long id, Model model, HttpSession session) {
         try {
@@ -81,6 +83,7 @@ public class CourseController {
         }
     }
 
+//  Adding new course
     @GetMapping("/add")
     public String addCourse(Model model) {
         CourseResponse courseResponse = new CourseResponse();
@@ -89,6 +92,29 @@ public class CourseController {
         model.addAttribute("isUpdate", false);
         return "course-update";
     }
+//    Update course
+    @GetMapping("/update/{courseId}")
+    public String updateCourse(@PathVariable("courseId") Long id, Model model, HttpSession session) {
+        try {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            ApiResponse<CourseResponse> apiResponse = courseService.getCourseById(id, userLogin.getAccessToken());
+            if (apiResponse != null) {
+                model.addAttribute("course", apiResponse.getPayload());
+                model.addAttribute("isUpdate", true);
+                return "course-update";
+            }
+
+            return "error"; // Return error view if fetching account data fails
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
+
 
     @PostMapping("/save")
     public String addCourse(@ModelAttribute("course") CourseRequest course, BindingResult bindingResult, Model model, HttpSession session) {
@@ -116,6 +142,31 @@ public class CourseController {
         }
     }
 
+    @PostMapping("/update/{courseId}")
+    public String updateCourse(@PathVariable Long courseId, @ModelAttribute CourseRequest courseRequest, BindingResult bindingResult, Model model, HttpSession session) {
+        try
+        {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            if (bindingResult.hasErrors()) {
+                return "course-update"; // Return to the form if there are validation errors
+            }
+            courseRequest.setCourseId(courseRequest.getCourseId());
+            ApiResponse apiResponse = courseService.updateCourse(courseRequest, userLogin.getAccessToken());
+            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
+            {
+                return "redirect:/course/list";
+            }
+            return "error";
+        }catch (Exception ex)
+        {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
 
 
 }

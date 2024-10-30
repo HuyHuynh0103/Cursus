@@ -84,7 +84,6 @@ public class CourseServiceImpl implements CourseService {
 
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE + "/id/" + courseRequest.getCourseId(), HttpMethod.PUT, entity, ApiResponse.class);
-
             return responseEntity.getBody();
         } catch (Exception ex) {
             ex.printStackTrace();

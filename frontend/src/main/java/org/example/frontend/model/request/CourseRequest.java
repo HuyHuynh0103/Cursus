@@ -20,4 +20,5 @@ public class CourseRequest {
     private int totalDuration;
     private double price;
 
+    private Long teacherId;
 }
