@@ -21,9 +21,9 @@ public class ChapterMapper {
         // Gán các giá trị từ entity Chapter vào DTO
         chapterResponse.setChapterId(chapter.getChapterId());
         chapterResponse.setTitle(chapter.getTitle());
-        chapterResponse.setCourse(chapter.getCourse());
+//        chapterResponse.setCourse(chapter.getCourse());
         chapterResponse.setDescription(chapter.getDescription());
-        chapterResponse.setLessons(chapter.getLessons());
+//        chapterResponse.setLessons(chapter.getLessons());
 
         // Trả về đối tượng ChapterResponse sau khi đã gán đầy đủ dữ liệu
         return chapterResponse;

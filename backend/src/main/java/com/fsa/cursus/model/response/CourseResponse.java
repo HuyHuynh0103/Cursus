@@ -1,13 +1,14 @@
 package com.fsa.cursus.model.response;
 
 
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-@Setter
 @Getter
+@Setter
 public class CourseResponse {
+
+    // Khoá Học
     private Long courseId;
     private String name;
     private String description;
@@ -16,6 +17,7 @@ public class CourseResponse {
     private int totalDuration;
     private double price;
 
+    // Tài Khoản
     private AccountResponse account;
-    private CategoryResponse category;
+
 }

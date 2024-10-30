@@ -60,6 +60,7 @@ public class CourseServiceImpl implements CourseService {
         course.setPrice(request.getPrice());
         course.setTotalDuration(request.getTotalDuration());
 
+
         return courseRepository.save(course);
     }
 }
