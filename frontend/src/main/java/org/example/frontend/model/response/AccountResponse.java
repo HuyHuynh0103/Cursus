@@ -2,6 +2,7 @@ package org.example.frontend.model.response;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 
@@ -10,10 +11,12 @@ import java.io.Serializable;
 public class AccountResponse implements Serializable {
 
     private Long accountId;
+    private String email;
     private String password;
     private String fullName;
     private String username;
     private String role;
     private boolean status;
-
+    private String avatar;
+    private MultipartFile file;
 }

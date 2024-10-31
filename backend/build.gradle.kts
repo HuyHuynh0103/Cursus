@@ -46,9 +46,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-mail")
 	// https://mvnrepository.com/artifact/mysql/mysql-connector-java
 	implementation("mysql:mysql-connector-java:8.0.28")
-
-
-
+	// cloudinary implementation
+	implementation("com.cloudinary:cloudinary-http44:1.27.0")
 
 //	implementation("org.springdoc:springdoc-openapi-data-rest:1.7.0")
 //	implementation("org.springdoc:springdoc-openapi-security:1.7.0")

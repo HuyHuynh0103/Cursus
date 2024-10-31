@@ -10,12 +10,18 @@ import org.example.frontend.service.AccountService;
 import org.example.frontend.util.ConstantUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,12 +73,47 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public ApiResponse updateAccount(AccountRequest accountRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<AccountRequest> entity = new HttpEntity<>(accountRequest, headers);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+        // Add file part if present
+        if (accountRequest.getFile() != null && !accountRequest.getFile().isEmpty()) {
+            // Create a temporary file
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), accountRequest.getFile().getOriginalFilename());
+            try {
+                // Transfer the file content to the temporary file
+                accountRequest.getFile().transferTo(tempFile);
+                body.add("file", new FileSystemResource(tempFile));
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        // Add JSON part for account
+        ObjectMapper objectMapper = new ObjectMapper();
+        String accountJson;
+        try {
+            accountJson = objectMapper.writeValueAsString(accountRequest);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        // Create HttpEntity for the account JSON part
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> accountEntity = new HttpEntity<>(accountJson, jsonHeaders);
+
+        // Add account JSON part
+        body.add("account", accountEntity);
+
+        // Create the request entity with the multipart body and headers
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
         try {
-            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT + "/id/" + accountRequest.getAccountId(), HttpMethod.PUT, entity, ApiResponse.class);
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT + "/id/" + accountRequest.getAccountId(), HttpMethod.PUT, requestEntity, ApiResponse.class);
 
             return responseEntity.getBody();
         } catch (Exception ex) {
@@ -84,13 +125,47 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public ApiResponse addAccount(AccountRequest accountRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<AccountRequest> entity = new HttpEntity<>(accountRequest, headers);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+        // Add file part if present
+        if (accountRequest.getFile() != null && !accountRequest.getFile().isEmpty()) {
+            // Create a temporary file
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), accountRequest.getFile().getOriginalFilename());
+            try {
+                // Transfer the file content to the temporary file
+                accountRequest.getFile().transferTo(tempFile);
+                body.add("file", new FileSystemResource(tempFile));
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        // Add JSON part for account
+        ObjectMapper objectMapper = new ObjectMapper();
+        String accountJson;
+        try {
+            accountJson = objectMapper.writeValueAsString(accountRequest);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        // Create HttpEntity for the account JSON part with content type
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> accountEntity = new HttpEntity<>(accountJson, jsonHeaders);
+
+        // Add JSON entity to the body
+        body.add("account", accountEntity);
+
+        // Create the request entity with the multipart body and headers
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
         try {
-            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT, HttpMethod.POST, entity, ApiResponse.class);
-
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT, HttpMethod.POST, requestEntity, ApiResponse.class);
             return responseEntity.getBody();
         } catch (Exception ex) {
             ex.printStackTrace();

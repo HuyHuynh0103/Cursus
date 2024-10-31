@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,7 +55,7 @@ public class AccountController {
     }
 
     @PostMapping("/save")
-    public String addAccount(@ModelAttribute AccountRequest account, BindingResult bindingResult, Model model, HttpSession session) {
+    public String addAccount(@ModelAttribute AccountRequest account, @RequestParam("file") MultipartFile file, BindingResult bindingResult, Model model, HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -64,6 +65,9 @@ public class AccountController {
             if (bindingResult.hasErrors()) {
                 return "account-update"; // Return to the form if there are validation errors
             }
+
+            // Set the file into AccountRequest if needed
+            account.setFile(file);
 
             ApiResponse apiResponse = accountService.addAccount(account, userLogin.getAccessToken());
             if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
@@ -106,7 +110,12 @@ public class AccountController {
     }
 
     @PostMapping("/update/{accountId}")
-    public String updateAccount(@PathVariable Long accountId, @ModelAttribute AccountRequest account, BindingResult bindingResult, Model model, HttpSession session) {
+    public String updateAccount(@PathVariable Long accountId,
+                                @ModelAttribute AccountRequest account,
+                                @RequestParam("file") MultipartFile file,
+                                BindingResult bindingResult,
+                                Model model,
+                                HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -118,6 +127,11 @@ public class AccountController {
             }
 
             account.setAccountId(accountId);
+
+            // Check if a new file is provided; if so, set it in the AccountRequest
+            if (file != null && !file.isEmpty()) {
+                account.setFile(file); // Set the file for uploading
+            }
 
             ApiResponse apiResponse = accountService.updateAccount(account, userLogin.getAccessToken());
             if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {

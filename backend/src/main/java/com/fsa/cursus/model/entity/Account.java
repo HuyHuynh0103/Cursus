@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 import java.util.HashSet;
@@ -38,16 +39,13 @@ public class Account implements Serializable {
     @Column(name = "status")
     private boolean status;
 
+    @Column(name = "avatar")
+    private String avatar;
+
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private Set<Feedback> feedbacks = new HashSet<>();
 
     @Column(name = "reset_token")
     private String resetToken;
 
-    public Account() {
-
-    }
-    public Account(Long accountId) {
-        this.accountId = accountId;
-    }
 }

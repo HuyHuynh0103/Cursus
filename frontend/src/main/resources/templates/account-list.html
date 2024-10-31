@@ -82,7 +82,7 @@
                                 <ul class="pagination">
                                     <li th:class="${currentPage == 1 ? 'page-item disabled' : 'page-item'}">
                                         <a class="page-link"
-                                           th:href="@{${'/account/list?currentPage=' + 1 + '&size=' + size}}">Previous</a>
+                                             th:href="@{'/account/list?currentPage=' + ${currentPage - 1} + '&size=' + ${size}}">Previous</a>
                                     </li>
                                     <li th:class="${currentPage == pageNumber ? 'page-item active' : 'page-item'}"
                                         th:each="pageNumber: ${#numbers.sequence(1, totalPages)}">
@@ -94,7 +94,7 @@
                                     <li class="page-item"
                                         th:class="${currentPage == totalPages ? 'page-item disabled' : 'page-item'}">
                                         <a class="page-link"
-                                           th:href="@{${'/account/list?currentPage=' + totalPages + '&size=' + size}}">Next</a>
+                                           th:href="@{'/account/list?currentPage=' + ${currentPage + 1} + '&size=' + ${size}}">Next</a>
                                     </li>
                                 </ul>
                             </nav>
