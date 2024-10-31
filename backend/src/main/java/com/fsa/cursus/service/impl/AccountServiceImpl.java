@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 
 import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
@@ -41,6 +41,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account saveOrUpdate(Account account) {
+//        account.setStatus(true);
         return accountRepository.save(account);
     }
 

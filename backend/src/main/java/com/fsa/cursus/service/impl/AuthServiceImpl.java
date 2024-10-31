@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 
 
 import com.fsa.cursus.model.entity.Account;
@@ -42,7 +42,7 @@ public class AuthServiceImpl implements AuthService {
         user.setUsername(request.getUsername().trim().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole().toUpperCase());
-        user.setStatus(false);
+        user.setStatus(true);
 
         // Save
         userService.saveOrUpdate(user);

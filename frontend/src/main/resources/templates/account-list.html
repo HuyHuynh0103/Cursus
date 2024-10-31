@@ -87,7 +87,7 @@
                                     <li th:class="${currentPage == pageNumber ? 'page-item active' : 'page-item'}"
                                         th:each="pageNumber: ${#numbers.sequence(1, totalPages)}">
                                         <a class="page-link"
-                                           th:href="@{${'/account/list?currentPage=' + pageNumber + '&size=' + size}}"
+                                           th:href="@{'/account/list?currentPage=' + ${pageNumber} + '&size=' + ${size}}"
                                            th:text="${pageNumber}">
                                         </a>
                                     </li>

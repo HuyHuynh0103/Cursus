@@ -2,14 +2,16 @@ package com.fsa.cursus.service;
 
 import com.fsa.cursus.model.entity.Category;
 import com.fsa.cursus.model.request.CategoryRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface CategoryService {
 
-    Category saveCategory(CategoryRequest categoryRequest);
+    Category saveOrUpdate(CategoryRequest categoryRequest);
 
     Category getCategoryById(Long id);
 
-    Category updateCategory(Category category);
+    Page<Category> getAllCategories(Pageable pageable);
 
-    void deleteCategory(Long id);
+
 }
