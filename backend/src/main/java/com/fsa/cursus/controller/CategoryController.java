@@ -1,13 +1,22 @@
 package com.fsa.cursus.controller;
 
 
+import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Category;
+import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.mapper.CategoryMapper;
 import com.fsa.cursus.model.request.CategoryRequest;
 import com.fsa.cursus.model.response.ApiResponse;
+import com.fsa.cursus.security.CustomUserDetails;
 import com.fsa.cursus.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,10 +29,31 @@ public class CategoryController {
     @Autowired
     private CategoryMapper categoryMapper;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse> saveCategory(@RequestBody CategoryRequest categoryRequest) {
+    @GetMapping("/list")
+    public ResponseEntity<ApiResponse> getAllCategories(@RequestParam(defaultValue = "1") Integer currentPage,
+                                                    @RequestParam(defaultValue = "5") Integer size) {
+        Pageable pageable = PageRequest.of(currentPage - 1, size);
+        Page<Category> categoryPage = categoryService.getAllCategories(pageable);
 
-        Category category = categoryService.saveCategory(categoryRequest);
+        ApiResponse response = new ApiResponse();
+
+        response.ok("OK", categoryMapper.toCategoryRequest(categoryPage.getContent()));
+        response.setPaginationMetadata(categoryPage.getTotalElements(),
+                categoryPage.getTotalPages(),
+                categoryPage.getNumber(),
+                categoryPage.getSize());
+
+        return ResponseEntity.ok(response);
+
+    }
+
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @PostMapping
+    public ResponseEntity<ApiResponse> saveOrUpdate(@RequestBody CategoryRequest categoryRequest,
+                                                    BindingResult bindingResult) {
+
+
+        Category category = categoryService.saveOrUpdate(categoryRequest);
 
         ApiResponse apiResponse = new ApiResponse();
 
@@ -32,41 +62,37 @@ public class CategoryController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long id, @RequestBody CategoryRequest categoryRequest) {
+    @PutMapping("/id/{categoryId}")
+    public ResponseEntity<ApiResponse> updateAccount(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
+
         Category updatedCategory = categoryService.getCategoryById(id);
+        categoryRequest.setCategoryId(id);
 
-        if (updatedCategory == null) {
-            return ResponseEntity.notFound().build();
-        } else {
+        categoryService.saveOrUpdate(categoryRequest);
 
-            ApiResponse apiResponse = new ApiResponse();
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok("ok", categoryMapper.toCategoryRequest(updatedCategory));
 
-            updatedCategory.setCategoryName(categoryRequest.getCategoryName());
-            updatedCategory.setCategoryStatus(categoryRequest.getCategoryStatus());
-
-            categoryService.updateCategory(updatedCategory);
-
-            apiResponse.ok("ok", categoryMapper.toCategoryRequest(updatedCategory));
-
-            return ResponseEntity.ok(apiResponse);
-        }
+        return ResponseEntity.ok(apiResponse);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> deleteCategory(@PathVariable Long id) {
-        ApiResponse apiResponse = new ApiResponse();
-
+    @DeleteMapping("/id/{id}")
+    public ResponseEntity<ApiResponse> deleteCategory(@PathVariable Long id, CategoryRequest categoryRequest) {
         Category category = categoryService.getCategoryById(id);
 
         if (category == null) {
             return ResponseEntity.notFound().build();
-        }else {
-            category.setCategoryStatus(false);
-            categoryService.deleteCategory(id);
+        }else{
+            categoryRequest.setCategoryId(id);
+            categoryRequest.setCategoryName(category.getCategoryName());
+            categoryRequest.setCategoryStatus(false);
+
+            categoryService.saveOrUpdate(categoryRequest);
+            ApiResponse apiResponse = new ApiResponse();
             apiResponse.ok("ok", categoryMapper.toCategoryRequest(category));
             return ResponseEntity.ok(apiResponse);
         }
+        
     }
 
 }
