@@ -4,9 +4,12 @@ import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.service.AccountService;
+import com.fsa.cursus.service.FileService;
+import org.example.frontend.model.request.AccountRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -16,6 +19,10 @@ public class AccountServiceImpl implements AccountService {
 
     private final AccountRepository accountRepository;
     private final MailHandler mailHandler;
+    @Autowired
+    @Qualifier("cloudFileService")
+    private FileService fileService;
+
 
     public AccountServiceImpl(AccountRepository accountRepository, MailHandler mailHandler) {
         this.accountRepository = accountRepository;
@@ -25,6 +32,11 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public Account findByUsername(String username) {
         return accountRepository.findByUsername(username).orElse(null);
+    }
+
+    @Override
+    public Account findByEmail(String email) {
+        return accountRepository.findByEmail(email).orElse(null);
     }
 
     @Override

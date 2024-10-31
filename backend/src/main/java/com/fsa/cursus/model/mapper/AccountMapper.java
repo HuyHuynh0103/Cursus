@@ -1,4 +1,3 @@
-// AccountMapper.java
 package com.fsa.cursus.model.mapper;
 
 import com.fsa.cursus.model.entity.Account;
@@ -15,26 +14,32 @@ public class AccountMapper {
         if (account == null) {
             return null;
         }
+
+        // Create DTO without exposing the password
         AccountResponse accountResponse = new AccountResponse();
         accountResponse.setAccountId(account.getAccountId());
         accountResponse.setFullName(account.getFullName());
-        accountResponse.setPassword(account.getPassword());
+        // accountResponse.setPassword(account.getPassword()); // Avoid exposing password
         accountResponse.setRole(account.getRole());
         accountResponse.setStatus(account.isStatus());
         accountResponse.setUsername(account.getUsername());
+        accountResponse.setEmail(account.getEmail());
+        accountResponse.setAvatar(account.getAvatar());
 
         return accountResponse;
     }
 
     public List<AccountResponse> convertToDTO(List<Account> accountList) {
         if (accountList == null) {
-            return null;
+            return new ArrayList<>(); // Return an empty list instead of null
         }
 
         List<AccountResponse> accountResponseList = new ArrayList<>();
         for (Account account : accountList) {
             AccountResponse accountResponse = convertToDTO(account);
-            accountResponseList.add(accountResponse);
+            if (accountResponse != null) {
+                accountResponseList.add(accountResponse);
+            }
         }
         return accountResponseList;
     }

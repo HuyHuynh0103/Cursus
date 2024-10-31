@@ -42,57 +42,95 @@
                         <div class="card-body">
                             <form th:action="${isUpdate ? '/account/update/' + account.accountId : '/account/save'}"
                                   method="post"
-                                  th:object="${account}">
+                                  th:object="${account}"
+                                  enctype="multipart/form-data">
 
-                                <div class="form-group">
-                                    <label for="username">Username</label>
-                                    <input type="text" class="form-control" id="username" placeholder="Enter username"
-                                           th:field="*{username}" required>
-                                    <div th:if="${#fields.hasErrors('username')}" class="text-danger">
-                                        <span th:errors="*{username}">Username Error</span>
+                                <div class="form-group row">
+                                    <label for="email" class="col-sm-3 col-form-label">Email</label>
+                                    <div class="col-sm-9">
+                                        <input type="email" class="form-control" id="email" placeholder="Enter email"
+                                               th:field="*{email}" required>
+                                        <div th:if="${#fields.hasErrors('email')}" class="text-danger">
+                                            <span th:errors="*{email}">Email Error</span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="form-group" th:if="${!isUpdate}">
-                                    <label for="password">Password</label>
-                                    <input type="password" class="form-control" id="password"
-                                           placeholder="Enter password"
-                                           th:field="*{password}" required>
-                                    <div th:if="${#fields.hasErrors('password')}" class="text-danger">
-                                        <span th:errors="*{password}">Password Error</span>
+                                <div class="form-group row">
+                                    <label for="file" class="col-sm-3 col-form-label">Image</label>
+                                    <div class="col-sm-9">
+                                        <input type="file" name="file" class="form-control" id="file"
+                                               onchange="previewImage(event)">
+                                        <div class="mt-3">
+                                            <img id="imagePreview"
+                                                 th:src="${isUpdate ? (account.avatar ?: '/img/no-img-available.jpg') : '/img/no-img-available.jpg'}"
+                                                 alt="Image Preview"
+                                                 th:style="'display: ' + (isUpdate ? 'block' : 'none') + '; width: 100px; height: 100px;'">
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="fullName">Full Name</label>
-                                    <input type="text" class="form-control" id="fullName" placeholder="Enter full name"
-                                           th:field="*{fullName}" required>
-                                    <div th:if="${#fields.hasErrors('fullName')}" class="text-danger">
-                                        <span th:errors="*{fullName}">Full Name Error</span>
+                                <div class="form-group row">
+                                    <label for="username" class="col-sm-3 col-form-label">Username</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" id="username"
+                                               placeholder="Enter username"
+                                               th:field="*{username}" required>
+                                        <div th:if="${#fields.hasErrors('username')}" class="text-danger">
+                                            <span th:errors="*{username}">Username Error</span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="role">Role</label>
-                                    <select class="form-control" id="role" th:field="*{role}" required>
-                                        <option value="">Select Role</option>
-                                        <option value="ADMIN">Admin</option>
-                                        <option value="INSTRUCTOR">Instructor</option>
-                                        <option value="STUDENT">Student</option>
-                                    </select>
-                                    <div th:if="${#fields.hasErrors('role')}" class="text-danger">
-                                        <span th:errors="*{role}">Role Error</span>
+                                <div class="form-group row" th:if="${!isUpdate}">
+                                    <label for="password" class="col-sm-3 col-form-label">Password</label>
+                                    <div class="col-sm-9">
+                                        <input type="password" class="form-control" id="password"
+                                               placeholder="Enter password"
+                                               th:field="*{password}" required>
+                                        <div th:if="${#fields.hasErrors('password')}" class="text-danger">
+                                            <span th:errors="*{password}">Password Error</span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label for="status">Status</label>
-                                    <select class="form-control" id="status" th:field="*{status}" required>
-                                        <option value="true">Active</option>
-                                        <option value="false">Inactive</option>
-                                    </select>
-                                    <div th:if="${#fields.hasErrors('status')}" class="text-danger">
-                                        <span th:errors="*{status}">Status Error</span>
+                                <div class="form-group row">
+                                    <label for="fullName" class="col-sm-3 col-form-label">Full Name</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" id="fullName"
+                                               placeholder="Enter full name"
+                                               th:field="*{fullName}" required>
+                                        <div th:if="${#fields.hasErrors('fullName')}" class="text-danger">
+                                            <span th:errors="*{fullName}">Full Name Error</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="role" class="col-sm-3 col-form-label">Role</label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="role" th:field="*{role}" required>
+                                            <option value="">Select Role</option>
+                                            <option value="ADMIN">Admin</option>
+                                            <option value="INSTRUCTOR">Instructor</option>
+                                            <option value="STUDENT">Student</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('role')}" class="text-danger">
+                                            <span th:errors="*{role}">Role Error</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label for="status" class="col-sm-3 col-form-label">Status</label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="status" th:field="*{status}" required>
+                                            <option value="true">Active</option>
+                                            <option value="false">Inactive</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('status')}" class="text-danger">
+                                            <span th:errors="*{status}">Status Error</span>
+                                        </div>
                                     </div>
                                 </div>
 
