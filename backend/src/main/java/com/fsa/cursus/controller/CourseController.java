@@ -45,7 +45,7 @@ public class CourseController {
         String accountRole = account.getRole();
 
         if (accountRole.equals("ADMIN")){
-            coursePage = courseService.getAllCourses(pageable);
+            coursePage = courseService.getByAccount(account.getAccountId(), pageable);
         }else {
             coursePage = courseService.getByAccount(account.getAccountId(), pageable);
         }
