@@ -1,8 +1,10 @@
 package com.fsa.cursus.model.mapper;
 
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.entity.Feedback;
 import com.fsa.cursus.model.response.AccountResponse;
+import com.fsa.cursus.model.response.CourseResponse;
 import com.fsa.cursus.model.response.FeedbackResponse;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +31,16 @@ public class FeedbackMapper {
             accountResponse.setAccountId(account.getAccountId());
             accountResponse.setFullName(account.getFullName());
 
-            feedbackResponse.setAccount(accountResponse);
+            feedbackResponse.setAccountId(accountResponse);
+        }
+
+        Course course = feedback.getCourse();
+        if (course != null) {
+            CourseResponse courseResponse = new CourseResponse();
+            courseResponse.setCourseId(course.getCourseId());
+            courseResponse.setName(course.getName());
+
+            feedbackResponse.setCourseId(courseResponse);
         }
 
         return feedbackResponse;

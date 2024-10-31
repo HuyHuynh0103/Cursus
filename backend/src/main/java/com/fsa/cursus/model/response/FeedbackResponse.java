@@ -9,10 +9,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class FeedbackResponse {
-    private int feedbackId;
+    private Long feedbackId;
     private String description;
     private int rating;
 
-    private CourseResponse course;
-    private AccountResponse account;
+    private CourseResponse courseId;
+    private AccountResponse accountId;
+
 }

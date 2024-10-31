@@ -1,7 +1,9 @@
 package com.fsa.cursus.model.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
@@ -14,6 +16,8 @@ import java.util.Set;
 @Setter
 @Entity
 @Table(name = "courses")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Course implements Serializable {
 
   /*
@@ -62,4 +66,9 @@ public class Course implements Serializable {
   @ManyToOne
   @JoinColumn(name = "category_id")
   private Category category;
+
+
+  public Course(Long courseId) {
+    this.courseId = courseId;
+  }
 }
