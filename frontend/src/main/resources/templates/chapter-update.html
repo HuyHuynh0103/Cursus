@@ -4,7 +4,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title th:text="${isUpdate ? 'Update Account' : 'Add Account'}"></title>
+  <title th:text="${isUpdate != null && isUpdate ? 'Update Chapter Information' : 'Add Chapter Information'}"></title>
 </head>
 
 <body>
@@ -15,14 +15,14 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 th:text="${isUpdate ? 'Update Chapter' : 'Add New Chapter'}"></h1>
+          <h1 th:text="${isUpdate != null && isUpdate ? 'Update Chapter Information' : 'Add Chapter Information'}"></h1>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="/">Home</a></li>
             <li class="breadcrumb-item"><a href="/chapter/list">Chapter List</a></li>
             <li class="breadcrumb-item active"
-                th:text="${isUpdate ? 'Update Chapter' : 'Add Chapter'}"></li>
+                th:text="${isUpdate != null && isUpdate ? 'Update Chapter Information' : 'Add Chapter Information'}"></li>
           </ol>
         </div>
       </div>
@@ -37,13 +37,14 @@
           <div class="card">
             <div class="card-header">
               <h3 class="card-title"
-                  th:text="${isUpdate ? 'Update Chapter Information' : 'Chapter Information'}"></h3>
+                  th:text="${isUpdate != null && isUpdate ? 'Update Chapter Information' : 'Add Chapter Information'}"></h3>
             </div>
             <div class="card-body">
-              <form th:action="${isUpdate ? '/chapter/update/' + chapter.chapterId : '/chapter/save'}"
-                    method="post"
-                    th:object="${chapter}">
+              <form th:action="@{'/chapter/save'(courseId=${courseId})}" method="post" th:object="${chapter}">
+                  <input type="hidden" th:field="*{chapterId}" th:value="${chapter.chapterId != null ? chapter.chapterId : 0}">
+                  <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />
 
+                <!-- Chapter Title -->
                 <div class="form-group">
                   <label for="chapterTitle">Chapter Title</label>
                   <input type="text" class="form-control" id="chapterTitle" placeholder="Enter chapter title"
@@ -53,6 +54,7 @@
                   </div>
                 </div>
 
+                <!-- Chapter Description -->
                 <div class="form-group">
                   <label for="chapterDescription">Chapter Description</label>
                   <input type="text" class="form-control" id="chapterDescription" placeholder="Enter chapter description"
@@ -62,23 +64,38 @@
                   </div>
                 </div>
 
+                <!-- Chapter Content -->
                 <div class="form-group">
                   <label for="chapterContent">Chapter Content</label>
                   <textarea class="form-control" id="chapterContent" placeholder="Enter chapter content"
-                            th:field="*{}" required></textarea>
+                            th:field="*{content}" required></textarea>
                   <div th:if="${#fields.hasErrors('content')}" class="text-danger">
                     <span th:errors="*{content}">Enter chapter content</span>
                   </div>
                 </div>
 
-                <input type="hidden" class="form-control"
-                       th:if="${isUpdate}" th:field="${chapter.chapterId}">
-                <input type="hidden" class="form-control"
-                       th:if="${!isUpdate}" name="chapterId" th:value="0">
+                <!-- Submit and Cancel buttons -->
                 <div class="form-group">
-                  <button type="submit" class="btn btn-primary">SAVE</button>
-                  <a class="btn btn-secondary" href="/chapter/list">Cancel</a>
+                  <button type="submit" class="btn btn-primary">Save</button>
+                  <a class="btn btn-secondary" th:href="@{/chapter/list(courseId=${chapter.courseId})}">Cancel</a>
                 </div>
+              </form>
+
+<!--                <input type="hidden" class="form-control"-->
+<!--                       th:if="${isUpdate}" th:field="${chapter.chapterId}">-->
+<!--                <input type="hidden" class="form-control"-->
+<!--                       th:if="${!isUpdate}" name="chapterId" th:value="0">-->
+<!--                <div class="form-group">-->
+<!--                  <button type="submit" class="btn btn-primary">SAVE</button>-->
+<!--                  <a class="btn btn-secondary" href="/chapter/list">Cancel</a>-->
+<!--                </div>-->
+
+<!--              &lt;!&ndash; Delete button (Chỉ hiển thị nếu đang cập nhật chapter) &ndash;&gt;-->
+<!--              <form th:action="@{/chapter/delete}" method="post" th:if="${isUpdate}">-->
+<!--                <input type="hidden" name="chapterId" th:value="${chapter.chapterId}">-->
+<!--                <button type="submit" class="btn btn-danger">Delete</button>-->
+<!--              </form>-->
+
               </form>
 
             </div>

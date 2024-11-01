@@ -1,8 +1,10 @@
 package com.fsa.cursus.handle;
 
+import com.fsa.cursus.exception.DataNotFoundException;
 import com.fsa.cursus.exception.InvalidTokenException;
 import com.fsa.cursus.model.response.ApiResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -21,6 +23,8 @@ public class GlobalExceptionHandler {
 
         apiResponse.error("Internal Server Error");
 
+        System.out.println("Exception: " + ex.getMessage());
+
         return apiResponse;
     }
 
@@ -31,6 +35,8 @@ public class GlobalExceptionHandler {
         ApiResponse apiResponse = new ApiResponse();
 
         apiResponse.error("Bad credentials");
+
+        System.out.println("Exception: " + ex.getMessage());
 
         return apiResponse;
     }
@@ -43,7 +49,16 @@ public class GlobalExceptionHandler {
 
         apiResponse.error("Forbidden");
 
+        System.out.println("Exception: " + ex.getMessage());
+
         return apiResponse;
+    }
+
+    @ExceptionHandler(DataNotFoundException.class)
+    public ResponseEntity<ApiResponse> handleDataNotFoundException(DataNotFoundException ex) {
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.setMessage(ex.getMessage());
+        return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
     }
 
 }

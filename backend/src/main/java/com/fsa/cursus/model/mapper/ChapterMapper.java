@@ -24,6 +24,7 @@ public class ChapterMapper {
 //        chapterResponse.setCourse(chapter.getCourse());
         chapterResponse.setDescription(chapter.getDescription());
 //        chapterResponse.setLessons(chapter.getLessons());
+        chapterResponse.setCourseId(chapter.getCourse().getCourseId());
 
         // Trả về đối tượng ChapterResponse sau khi đã gán đầy đủ dữ liệu
         return chapterResponse;

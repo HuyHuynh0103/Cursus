@@ -1,5 +1,6 @@
 package org.example.frontend.model.request;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,9 +11,17 @@ import java.util.List;
 @Setter
 public class ChapterRequest {
     private Long chapterId;
+    private Long courseId;
+
+    @NotBlank(message = "Title is required")
     private String title;
+
+    @NotBlank(message = "Description is required")
     private String description;
 
-    private List<LessonRequest> lessons = new ArrayList<>();
-    private Long courseId;
+    @NotBlank(message = "Content is required")
+    private String content;
+
+//    private List<LessonRequest> lessons = new ArrayList<>();
+
 }

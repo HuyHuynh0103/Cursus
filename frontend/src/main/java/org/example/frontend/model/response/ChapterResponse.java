@@ -13,6 +13,7 @@ public class ChapterResponse implements Serializable {
     private Long chapterId;
     private String title;
     private String description;
+    private String content;
 
-
+    private Long courseId;
 }

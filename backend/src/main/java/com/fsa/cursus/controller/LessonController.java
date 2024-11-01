@@ -84,6 +84,23 @@ public class LessonController {
         return createAndUpdateLesson(lesson, bindingResult);
     }
 
+    // Create a new lesson by chapter ID
+    @PostMapping("/chapter/{chapterId}")
+    public ResponseEntity<ApiResponse> createLessonByChapterId(@PathVariable Long chapterId,
+                                                               @Valid @RequestBody LessonRequest request,
+                                                               BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage("Validation Error");
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+        }
+
+        Lesson result = lessonService.createLessonByChapterId(chapterId, request);
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(lessonMapper.convertToDTO(result));
+        return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
+    }
+
     @DeleteMapping(value = "/{lessonId}")
     public ResponseEntity<ApiResponse> deleteLesson(@PathVariable Long lessonId){
         boolean temp = lessonService.deleteLessonById(lessonId);
