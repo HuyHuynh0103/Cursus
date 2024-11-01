@@ -8,7 +8,10 @@ import lombok.Setter;
 @Setter
 public class FeedbackRequest {
 
-    private int feedbackId;
+    private Long feedbackId;
     private String feedbackDescription;
     private int feedbackRating;
+
+    private Long courseId;
+    private Long accountId;
 }

@@ -2,7 +2,9 @@ package com.fsa.cursus.model.entity;
 
 import jakarta.persistence.*;
 
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,6 +16,8 @@ import java.util.Set;
 @Getter
 @Entity
 @Table(name = "accounts")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Account implements Serializable {
 
     @Id
@@ -48,4 +52,7 @@ public class Account implements Serializable {
     @Column(name = "reset_token")
     private String resetToken;
 
+    public Account(Long accountId) {
+        this.accountId = accountId;
+    }
 }

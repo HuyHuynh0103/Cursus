@@ -32,6 +32,8 @@ public class CourseController {
     CourseMapper courseMapper;
 
 
+//     Get course by Account
+//    If admin => get all course, else get courses by instructor
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/account-courses")
     public ResponseEntity<ApiResponse> getByAccount(@RequestParam(defaultValue = "1") Integer currentPage,
@@ -42,10 +44,9 @@ public class CourseController {
 
         Pageable pageable = PageRequest.of(currentPage - 1, size);
         Page<Course> coursePage = null;
-        String accountRole = account.getRole();
-
-        if (accountRole.equals("ADMIN")){
-            coursePage = courseService.getByAccount(account.getAccountId(), pageable);
+        //If user is Admin => get all courses, else get course by Instructor
+        if (account.getRole().equals("ADMIN")){
+            coursePage = courseService.getAllCourses(pageable);
         }else {
             coursePage = courseService.getByAccount(account.getAccountId(), pageable);
         }
@@ -61,6 +62,7 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
+//    save course
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponse> saveCourse(@RequestBody CourseRequest courseRequest, Authentication authentication,
@@ -68,36 +70,33 @@ public class CourseController {
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
         Account account = customUserDetails.getAccount();
 
+        // set Id of Instructor for newly create course
         courseRequest.setTeacherId(account.getAccountId());
 
         Course savedCourse = courseService.saveCourse(courseRequest);
-        ApiResponse response = createApiResponse("ok", courseMapper.toCourse(savedCourse));
+        ApiResponse response = new ApiResponse();
+        response.ok("OK", courseMapper.toCourse(savedCourse));
 
-
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.ok(response);
     }
 
+//  Get course by id
     @GetMapping("/detail/{courseId}")
-    public  ResponseEntity<ApiResponse> getByCourseId(@PathVariable Long courseId, Authentication authentication) {
-
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = customUserDetails.getAccount();
+    public  ResponseEntity<ApiResponse> getByCourseId(@PathVariable Long courseId) {
 
         Course course = courseService.getCourseById(courseId);
+
         ApiResponse response = new ApiResponse();
         if (course != null) {
             response.ok("OK", courseMapper.toCourse(course));
-
         }else {
-
             response.ok("Course cannot be found", HttpStatus.NOT_FOUND);
         }
 
         return ResponseEntity.ok(response);
     }
 
-
+//  Update existing course
     @PutMapping("/id/{courseId}")
     public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId, @RequestBody CourseRequest courseRequest) {
 
@@ -112,10 +111,4 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
-
-    private ApiResponse createApiResponse(String message, Object data) {
-        ApiResponse response = new ApiResponse();
-        response.ok(message, data);
-        return response;
-    }
 }
