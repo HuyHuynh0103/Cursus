@@ -2,12 +2,13 @@ package org.example.frontend.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.frontend.model.request.CategoryRequest;
-import org.example.frontend.model.request.CourseRequest;
+
 import org.example.frontend.model.response.ApiResponse;
 import org.example.frontend.model.response.CategoryRespone;
-import org.example.frontend.model.response.CourseResponse;
+
 import org.example.frontend.service.CategoryService;
 import org.example.frontend.util.ConstantUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -21,23 +22,21 @@ import java.util.List;
 public class CategoryServiceImpl implements CategoryService {
 
 
+    @Autowired
     private RestTemplate restTemplate;
 
     private final String API_URL_CATEGORY = ConstantUtil.HOST_URL + "/api/categories";
+
+
     @Override
     public ApiResponse<List<CategoryRespone>> getAllCategories(int currentPage, int pageSize, String accessToken) {
-
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(API_URL_CATEGORY+"/account-categories").queryParam("currentPage", currentPage).queryParam("pageSize", pageSize);
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(API_URL_CATEGORY + "/list").queryParam("currentPage", currentPage).queryParam("pageSize", pageSize);
 
         HttpHeaders httpHeaders = createAuthHeaders(accessToken);
         HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
 
         try{
-            ResponseEntity<ApiResponse<List<CategoryRespone>>> responseEntity = restTemplate.exchange(
-                    builder.toUriString(),
-                    HttpMethod.GET,
-                    httpEntity,
-                    new ParameterizedTypeReference<ApiResponse<List<CategoryRespone>>>(){
+            ResponseEntity<ApiResponse<List<CategoryRespone>>> responseEntity = restTemplate.exchange(builder.toUriString(), HttpMethod.GET, httpEntity, new ParameterizedTypeReference<ApiResponse<List<CategoryRespone>>>(){
             });
 
             return responseEntity.getBody();
@@ -47,11 +46,7 @@ public class CategoryServiceImpl implements CategoryService {
         }
     }
 
-    private HttpHeaders createAuthHeaders(String accessToken) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + accessToken);
-        return headers;
-    }
+
 
     @Override
     public ApiResponse countAllCategories(String accessToken) {
@@ -74,7 +69,7 @@ public class CategoryServiceImpl implements CategoryService {
         HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
 
         try{
-            ResponseEntity<ApiResponse<CourseResponse>> responseEntity = restTemplate.exchange(API_URL_CATEGORY + "/detail/" + id, HttpMethod.GET, httpEntity, new ParameterizedTypeReference<>() {
+            ResponseEntity<ApiResponse<CategoryRespone>> responseEntity = restTemplate.exchange(API_URL_CATEGORY + "/detail/" + id, HttpMethod.GET, httpEntity, new ParameterizedTypeReference<>() {
             });
 
             return responseEntity.getBody();
@@ -135,6 +130,11 @@ public class CategoryServiceImpl implements CategoryService {
         }
     }
 
+    private HttpHeaders createAuthHeaders(String accessToken) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + accessToken);
+        return headers;
+    }
     private ApiResponse handleClientException(HttpClientErrorException ex) {
         try {
             if (ex.getStatusCode() != HttpStatus.OK) {

@@ -2,18 +2,20 @@ package org.example.frontend.controller;
 
 
 import jakarta.servlet.http.HttpSession;
+
+import org.example.frontend.model.request.CategoryRequest;
+import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.ApiResponse;
 import org.example.frontend.model.response.AuthResponse;
 import org.example.frontend.model.response.CategoryRespone;
+
 import org.example.frontend.model.response.CourseResponse;
 import org.example.frontend.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,8 +31,8 @@ public class CategoryController {
 
     @GetMapping("/list")
     public String getAllCategory(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage,
-                               @RequestParam(required = false, defaultValue = "5") Integer pageSize,
-                               HttpSession session) {
+                                 @RequestParam(required = false, defaultValue = "5") Integer pageSize,
+                                 HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -61,5 +63,113 @@ public class CategoryController {
         }
     }
 
+
+    //  Adding new course
+    @GetMapping("/add")
+    public String addCategory(Model model) {
+        CategoryRespone categoryRespone = new CategoryRespone();
+        categoryRespone.setCategoryId(0L);
+        model.addAttribute("category",categoryRespone);
+        model.addAttribute("isUpdate", false);
+        return "category-update";
+    }
+
+
+    @PostMapping("/save")
+    public String addCategory(@ModelAttribute("category") CategoryRequest category, BindingResult bindingResult, Model model, HttpSession session) {
+        try
+        {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            if (bindingResult.hasErrors()) {
+                return "account-update"; // Return to the form if there are validation errors
+            }
+
+            ApiResponse apiResponse = categoryService.addCategory(category, userLogin.getAccessToken());
+            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
+            {
+                return "redirect:/category/list";
+            }
+            return "error";
+        }catch (Exception ex)
+        {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
+
+   // Update category
+    @GetMapping("/update/{categoryId}")
+    public String updateCategory(@PathVariable("categoryId") Long id, Model model, HttpSession session) {
+        try {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            ApiResponse<CategoryRespone> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
+            if (apiResponse != null) {
+                model.addAttribute("category", apiResponse.getPayload());
+                model.addAttribute("isUpdate", true);
+                return "category-update";
+            }
+
+            return "error"; // Return error view if fetching account data fails
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
+
+    @PostMapping("/update/{categoryId}")
+    public String updateCategory(@PathVariable Long categoryId, @ModelAttribute CategoryRequest categoryRequest, BindingResult bindingResult, Model model, HttpSession session) {
+        try
+        {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            if (bindingResult.hasErrors()) {
+                return "course-update"; // Return to the form if there are validation errors
+            }
+            categoryRequest.setCategoryId(categoryRequest.getCategoryId());
+            ApiResponse apiResponse = categoryService.updateCategory(categoryRequest, userLogin.getAccessToken());
+            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
+            {
+                return "redirect:/category/list";
+            }
+            return "error";
+        }catch (Exception ex)
+        {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
+
+    //  Get category detail
+    @GetMapping("/detail/{categoryId}")
+    public String getCategoryById(@PathVariable("categoryId") Long id, Model model, HttpSession session) {
+        try {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            ApiResponse<CategoryRespone> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
+            if (apiResponse != null) {
+                model.addAttribute("category", apiResponse.getPayload());
+                return "category-detail";
+            }
+
+            return "error"; // Return error view if fetching account data fails
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
     }
 
