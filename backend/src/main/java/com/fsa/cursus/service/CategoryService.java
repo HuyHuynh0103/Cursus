@@ -5,7 +5,7 @@ import com.fsa.cursus.model.request.CategoryRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-public interface CategoryService {
+public interface    CategoryService {
 
     Category saveOrUpdate(CategoryRequest categoryRequest);
 

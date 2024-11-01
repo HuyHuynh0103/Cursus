@@ -1,0 +1,17 @@
+package org.example.frontend.service;
+
+import org.example.frontend.model.request.CategoryRequest;
+import org.example.frontend.model.request.CourseRequest;
+import org.example.frontend.model.response.ApiResponse;
+
+public interface CategoryService {
+    ApiResponse getAllCategories(int currentPage , int pageSize , String accessToken);
+
+
+    ApiResponse countAllCategories(String accessToken);
+    ApiResponse getCategoryById(Long id, String accessToken);
+    ApiResponse updateCategory(CategoryRequest categoryRequest, String accessToken);
+    ApiResponse addCategory(CategoryRequest categoryRequest, String accessToken);
+    ApiResponse getAllCategoryByAccount(int currentPage, int pageSize, String accessToken);
+
+}

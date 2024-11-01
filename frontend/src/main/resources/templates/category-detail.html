@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html layout:decorate="~{shared/layout}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Category Detail</title>
+</head>
+
+<body>
+
+<div layout:fragment="content">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Category Detail</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item"><a href="/category/list">Category List</a></li>
+                        <li class="breadcrumb-item active">Category Detail</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Category Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <tbody>
+                                <tr>
+                                    <th>Category Name</th>
+                                    <td th:text="${category.categoryName}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Category Status</th>
+                                    <td th:text="${category.categoryStatus}"></td>
+                                </tr>
+
+                                </tbody>
+                            </table>
+                            <div class="form-group mt-3">
+                                <a class="btn btn-warning" th:href="@{'/category/update/' + ${category.categoryId}}">Edit Category</a>
+                                <a class="btn btn-secondary" href="/category/list">Back to List</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

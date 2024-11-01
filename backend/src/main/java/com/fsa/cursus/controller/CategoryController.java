@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -43,10 +44,9 @@ public class CategoryController {
                 categoryPage.getNumber(),
                 categoryPage.getSize());
 
-        return ResponseEntity.ok(response);
+            return ResponseEntity.ok(response);
 
     }
-
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponse> saveOrUpdate(@RequestBody CategoryRequest categoryRequest,
@@ -63,7 +63,7 @@ public class CategoryController {
     }
 
     @PutMapping("/id/{categoryId}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
+    public ResponseEntity<ApiResponse> updateCategory(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
 
         Category updatedCategory = categoryService.getCategoryById(id);
         categoryRequest.setCategoryId(id);
@@ -93,6 +93,25 @@ public class CategoryController {
             return ResponseEntity.ok(apiResponse);
         }
         
+    }
+
+    @GetMapping("/detail/{categoryId}")
+    public  ResponseEntity<ApiResponse> getByCategoryId(@PathVariable Long categoryId, Authentication authentication) {
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        Account account = customUserDetails.getAccount();
+
+        Category category = categoryService.getCategoryById(categoryId);
+        ApiResponse response = new ApiResponse();
+        if (category != null) {
+            response.ok("OK", categoryMapper.toCategoryRequest(category));
+
+        }else {
+
+            response.ok("Course cannot be found", HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.ok(response);
     }
 
 }
