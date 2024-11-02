@@ -20,7 +20,6 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public Page<Course> getAllCourses(Pageable pageable) {
-
         return courseRepository.findAll(pageable);
     }
 

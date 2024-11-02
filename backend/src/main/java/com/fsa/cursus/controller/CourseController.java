@@ -62,6 +62,27 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
+  @GetMapping("/all")
+  public ResponseEntity<ApiResponse> getAllCourse(@RequestParam(defaultValue = "1") Integer currentPage,
+                                                  @RequestParam(defaultValue = "5") Integer size) {
+    Pageable pageable = PageRequest.of(currentPage - 1, size);
+    Page<Course> coursePage = null;
+
+    ApiResponse response = new ApiResponse();
+
+    coursePage = courseService.getAllCourses(pageable);
+
+    response.ok("OK", courseMapper.toCourse(coursePage.getContent()));
+    response.setPaginationMetadata(coursePage.getTotalElements(),
+      coursePage.getTotalPages(),
+      coursePage.getNumber(),
+      coursePage.getSize());
+
+    return ResponseEntity.ok(response);
+  }
+
+
+
 //    save course
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
