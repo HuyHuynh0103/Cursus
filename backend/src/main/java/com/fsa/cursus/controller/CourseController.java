@@ -34,7 +34,7 @@ public class CourseController {
 
 //     Get course by Account
 //    If admin => get all course, else get courses by instructor
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/account-courses")
     public ResponseEntity<ApiResponse> getByAccount(@RequestParam(defaultValue = "1") Integer currentPage,
                                                     @RequestParam(defaultValue = "5") Integer size, Authentication authentication
@@ -45,7 +45,7 @@ public class CourseController {
         Pageable pageable = PageRequest.of(currentPage - 1, size);
         Page<Course> coursePage = null;
         //If user is Admin => get all courses, else get course by Instructor
-        if (account.getRole().equals("ADMIN")){
+        if (account.getRole().equals("ADMIN") || account.getRole().equals("STUDENT")){
             coursePage = courseService.getAllCourses(pageable);
         }else {
             coursePage = courseService.getByAccount(account.getAccountId(), pageable);

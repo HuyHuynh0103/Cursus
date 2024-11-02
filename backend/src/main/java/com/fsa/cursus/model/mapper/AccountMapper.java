@@ -19,7 +19,7 @@ public class AccountMapper {
         AccountResponse accountResponse = new AccountResponse();
         accountResponse.setAccountId(account.getAccountId());
         accountResponse.setFullName(account.getFullName());
-        // accountResponse.setPassword(account.getPassword()); // Avoid exposing password
+//        accountResponse.setPassword(account.getPassword()); // Avoid exposing password
         accountResponse.setRole(account.getRole());
         accountResponse.setStatus(account.isStatus());
         accountResponse.setUsername(account.getUsername());
