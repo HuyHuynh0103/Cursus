@@ -13,7 +13,7 @@ public class ChapterResponse implements Serializable {
     private Long chapterId;
     private String title;
     private String description;
-    private Long courseId;
-    private List<LessonResponse> lessons = new ArrayList<>();
+    private String content;
 
+    private Long courseId;
 }

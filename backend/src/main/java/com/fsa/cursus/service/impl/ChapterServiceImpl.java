@@ -3,8 +3,10 @@ package com.fsa.cursus.service.impl;
 
 import com.fsa.cursus.exception.DataNotFoundException;
 import com.fsa.cursus.model.entity.Chapter;
+import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.request.ChapterRequest;
 import com.fsa.cursus.repository.ChapterRepository;
+import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.ChapterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,6 +19,9 @@ import java.util.List;
 public class ChapterServiceImpl implements ChapterService {
     @Autowired
     private ChapterRepository chapterRepository;
+
+    @Autowired
+    private CourseRepository courseRepository;
 
     @Override
     public List<Chapter> findAll(){
@@ -34,26 +39,12 @@ public class ChapterServiceImpl implements ChapterService {
     }
 
     @Override
-    public Chapter saveChapter(ChapterRequest request){
-        Chapter chapter = getChapterById(request.getChapterId());
-        if (request.getChapterId() != null) {
-            chapter = getChapterById(request.getChapterId());
-            if (chapter == null) {
-                throw new DataNotFoundException("ChapterId Not Found");
-            }
-        } else {
-            chapter = new Chapter();
-        }
-
-        // chuyen Request > Entity
+    public Chapter saveChapter(ChapterRequest request) {
+        Chapter chapter = new Chapter();
         chapter.setTitle(request.getTitle());
         chapter.setDescription(request.getDescription());
-
-//        Course course = chapterService.findById(request.getCourseId())
-//        if (course != null) {
-//            throw new DataNotFoundException("CourseId Not Found");
-//        }
-//            chapter.setCourse(course);
+        chapter.setCourse(courseRepository.findById(request.getCourseId())
+                .orElseThrow(() -> new DataNotFoundException("Course not found")));
 
         return chapterRepository.save(chapter);
     }
@@ -67,4 +58,38 @@ public class ChapterServiceImpl implements ChapterService {
         }
         return false;
     }
+
+    @Override
+    public Page<Chapter> getAllChaptersByCourseId(Long courseId, Pageable pageable) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new DataNotFoundException("CourseId " + courseId + " Not Found"));
+        return chapterRepository.findByCourse_CourseId(courseId, pageable);
+    }
+
+    @Override
+    public Chapter updateChapter(Long chapterId, ChapterRequest request) {
+        Chapter chapter = chapterRepository.findById(chapterId)
+                .orElseThrow(() -> new DataNotFoundException("Chapter with ID " + chapterId + " not found"));
+
+        // Update the chapter fields from the request
+        chapter.setTitle(request.getTitle());
+        chapter.setDescription(request.getDescription());
+        // Add other fields you want to update if needed
+
+        return chapterRepository.save(chapter);
+    }
+
+
+    @Override
+    public Chapter createChapterByCourseId(Long courseId, ChapterRequest request) {
+        Course course = courseRepository.findById(courseId).orElseThrow(() -> new DataNotFoundException("CourseId Not Found"));
+        Chapter chapter = new Chapter();
+        chapter.setTitle(request.getTitle());
+        chapter.setDescription(request.getDescription());
+        chapter.setCourse(course);
+
+        return chapterRepository.save(chapter);
+    }
+
+
 }

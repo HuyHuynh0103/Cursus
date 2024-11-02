@@ -62,23 +62,34 @@
                   <td th:text="${course.totalDuration}"></td>
 
                   <td class="d-flex">
+                    <!-- Nút xem chi tiết course -->
                     <a class="btn btn-info btn-sm mr-1 d-flex align-items-center"
                        th:href="@{'/course/detail/' + ${course.courseId}}"
                        title="Detail">
                       <i class="fas fa-eye mr-1"></i> <span>Detail</span>
                     </a>
 
+                    <!-- Nút cập nhật course -->
                     <a class="btn btn-warning btn-sm mr-1 d-flex align-items-center"
                        th:href="@{'/course/update/' + ${course.courseId}}"
                        title="Update">
                       <i class="fas fa-edit mr-1"></i> <span>Update</span>
                     </a>
 
-                    <a class="btn btn-success btn-sm d-flex align-items-center"
-                       th:href="@{'/chapter/'}"
-                       title="Add chapter">
-                      <i class="fas fa-edit mr-1"></i> <span>Add Chapter</span>
+<!--                    &lt;!&ndash; Nút thêm chapter cho course này &ndash;&gt;-->
+<!--                    <a class="btn btn-success btn-sm mr-1 d-flex align-items-center"-->
+<!--                       th:href="@{'/chapter/save?courseId=' + ${course.courseId}}"-->
+<!--                       title="Add chapter">-->
+<!--                      <i class="fas fa-edit mr-1"></i> <span>Add Chapter</span>-->
+<!--                    </a>-->
+
+                    <!-- Nút xem danh sách chapters cho course này -->
+                    <a class="btn btn-primary btn-sm d-flex align-items-center mr-1"
+                       th:href="@{'/chapter/list?courseId=' + ${course.courseId}}"
+                       title="View Chapters">
+                      <i class="fas fa-list mr-1"></i> <span>View Chapters</span>
                     </a>
+
                   </td>
                 </tr>
                 </tbody>

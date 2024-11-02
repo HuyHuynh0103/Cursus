@@ -29,7 +29,7 @@
             <p class="login-box-msg">Sign in to start your session</p>
             <form method="post" th:action="@{/login}" th:object="${user}">
                 <div class="input-group mb-3">
-                    <input class="form-control" th:field="*{username}" placeholder="Username" type="text">
+                    <input class="form-control"  name="username" value="instructor" placeholder="Username" type="text">
                     <div class="input-group-append">
                         <div class="input-group-text">
                             <span class="fas fa-envelope"></span>
@@ -37,7 +37,7 @@
                     </div>
                 </div>
                 <div class="input-group mb-3">
-                    <input class="form-control" th:field="*{password}" placeholder="Password" type="password">
+                    <input class="form-control" name="password" value="123" placeholder="Password" type="password">
                     <div class="input-group-append">
                         <div class="input-group-text">
                             <span class="fas fa-lock"></span>

@@ -5,6 +5,7 @@ import com.fsa.cursus.exception.DataNotFoundException;
 import com.fsa.cursus.model.entity.Chapter;
 import com.fsa.cursus.model.entity.Lesson;
 import com.fsa.cursus.model.request.LessonRequest;
+import com.fsa.cursus.repository.ChapterRepository;
 import com.fsa.cursus.repository.LessonRepository;
 import com.fsa.cursus.service.ChapterService;
 import com.fsa.cursus.service.LessonService;
@@ -22,6 +23,9 @@ public class LessonServiceImpl implements LessonService {
 
     @Autowired
     private ChapterService chapterService;
+
+    @Autowired
+    private ChapterRepository chapterRepository;
 
     @Override
     public List<Lesson> findAll(){
@@ -78,4 +82,13 @@ public class LessonServiceImpl implements LessonService {
         return false;
     }
 
+    @Override
+    public Lesson createLessonByChapterId(Long chapterId, LessonRequest request) {
+        Chapter chapter = chapterRepository.findById(chapterId).orElseThrow(() -> new DataNotFoundException("ChapterId Not Found"));
+        Lesson lesson = new Lesson();
+        lesson.setTitle(request.getTitle());
+        lesson.setChapter(chapter);
+
+        return lessonRepository.save(lesson);
+    }
 }
