@@ -24,5 +24,8 @@ public class RegisterRequest {
     @NotBlank(message = "Role is required.")
     private String role;
 
+    @NotBlank(message = "Email is required.")
+    private String email;
+
     private boolean status;
 }

@@ -41,6 +41,7 @@ public class AuthServiceImpl implements AuthService {
         user.setFullName(request.getFullName());
         user.setUsername(request.getUsername().trim().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setEmail(request.getEmail());
         user.setRole(request.getRole().toUpperCase());
         user.setStatus(true);
 
