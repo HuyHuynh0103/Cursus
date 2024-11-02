@@ -9,7 +9,9 @@ import com.fsa.cursus.model.response.CourseResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Component
 public class CourseMapper {
@@ -33,13 +35,17 @@ public class CourseMapper {
             courseResponse.setAccount(accountResponse);
         }
 
-        Category category = course.getCategory();
-        if (category != null) {
+        Set<Category> categories = course.getCategorySet();
+        Set<CategoryResponse> categoriesResponse = new HashSet<>();
+        for (Category category : categories){
             CategoryResponse categoryResponse = new CategoryResponse();
             categoryResponse.setCategoryId(category.getCategoryId());
             categoryResponse.setCategoryName(category.getCategoryName());
-            categoryResponse.setCategoryStatus(category.getCategoryStatus());
+
+            categoriesResponse.add(categoryResponse);
         }
+        courseResponse.setCategories(categoriesResponse);
+
         return courseResponse;
     }
 
