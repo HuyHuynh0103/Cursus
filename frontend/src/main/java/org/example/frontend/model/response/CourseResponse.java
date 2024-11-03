@@ -1,15 +1,19 @@
 package org.example.frontend.model.response;
 
 
+
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
-public class CourseResponse {
+public class CourseResponse implements Serializable {
 
     private Long courseId;
     private String name;
@@ -21,5 +25,5 @@ public class CourseResponse {
 
     private Long teacherId;
     private List<ChapterResponse> chapters = new ArrayList<>();  // Danh sách chapters
-
+    private Set<CategoryRespone> categories = new HashSet<>();
 }

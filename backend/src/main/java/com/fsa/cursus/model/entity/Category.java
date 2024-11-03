@@ -2,16 +2,21 @@ package com.fsa.cursus.model.entity;
 
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "category")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Category {
 
   @Id
@@ -28,6 +33,10 @@ public class Category {
   /*
    * Relationship
    * */
-  @OneToMany(mappedBy = "category", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-  private List<Course> courseList = new ArrayList<Course>();
+  @ManyToMany(mappedBy = "categorySet")
+  private Set<Course> courseSet;
+
+  public Category(Long categoryId) {
+    this.categoryId = categoryId;
+  }
 }

@@ -63,9 +63,12 @@ public class Course implements Serializable {
   @JoinColumn(name = "account_id")  // Khóa ngoại liên kết với bảng Account
   private Account account;
 
-  @ManyToOne
-  @JoinColumn(name = "category_id")
-  private Category category;
+  @ManyToMany
+  @JoinTable(name = "course_category",
+          joinColumns = @JoinColumn(name = "course_id"),
+          inverseJoinColumns = @JoinColumn(name = "category_id", referencedColumnName = "category_id")
+  )
+  private Set<Category> categorySet;
 
 
   public Course(Long courseId) {
