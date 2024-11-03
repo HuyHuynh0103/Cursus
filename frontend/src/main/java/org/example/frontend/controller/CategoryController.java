@@ -4,12 +4,10 @@ package org.example.frontend.controller;
 import jakarta.servlet.http.HttpSession;
 
 import org.example.frontend.model.request.CategoryRequest;
-import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.ApiResponse;
 import org.example.frontend.model.response.AuthResponse;
-import org.example.frontend.model.response.CategoryRespone;
+import org.example.frontend.model.response.CategoryResponse;
 
-import org.example.frontend.model.response.CourseResponse;
 import org.example.frontend.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -38,11 +36,11 @@ public class CategoryController {
             if (userLogin == null) {
                 return "redirect:/login";
             }
-            ApiResponse<List<CategoryRespone>> apiResponse = categoryService.getAllCategories(currentPage, pageSize, userLogin.getAccessToken());
+            ApiResponse<List<CategoryResponse>> apiResponse = categoryService.getAllCategories(currentPage, pageSize, userLogin.getAccessToken());
 
             System.out.println(apiResponse);
 
-            List<CategoryRespone> categoryList = new ArrayList<>();
+            List<CategoryResponse> categoryList = new ArrayList<>();
             Map<String, Object> metadata = new HashMap<>();
 
             if (apiResponse != null) {
@@ -67,7 +65,7 @@ public class CategoryController {
     //  Adding new course
     @GetMapping("/add")
     public String addCategory(Model model) {
-        CategoryRespone categoryRespone = new CategoryRespone();
+        CategoryResponse categoryRespone = new CategoryResponse();
         categoryRespone.setCategoryId(0L);
         model.addAttribute("category",categoryRespone);
         model.addAttribute("isUpdate", false);
@@ -110,7 +108,7 @@ public class CategoryController {
                 return "redirect:/login";
             }
 
-            ApiResponse<CategoryRespone> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
+            ApiResponse<CategoryResponse> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
             if (apiResponse != null) {
                 model.addAttribute("category", apiResponse.getPayload());
                 model.addAttribute("isUpdate", true);
@@ -159,7 +157,7 @@ public class CategoryController {
                 return "redirect:/login";
             }
 
-            ApiResponse<CategoryRespone> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
+            ApiResponse<CategoryResponse> apiResponse = categoryService.getCategoryById(id, userLogin.getAccessToken());
             if (apiResponse != null) {
                 model.addAttribute("category", apiResponse.getPayload());
                 return "category-detail";

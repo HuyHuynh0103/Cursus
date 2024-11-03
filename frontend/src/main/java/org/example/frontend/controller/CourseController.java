@@ -3,10 +3,8 @@ package org.example.frontend.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.CourseRequest;
-import org.example.frontend.model.response.AccountResponse;
-import org.example.frontend.model.response.ApiResponse;
-import org.example.frontend.model.response.AuthResponse;
-import org.example.frontend.model.response.CourseResponse;
+import org.example.frontend.model.response.*;
+import org.example.frontend.service.CategoryService;
 import org.example.frontend.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -26,7 +24,8 @@ public class CourseController {
     @Autowired
     private CourseService courseService;
 
-
+    @Autowired
+    private CategoryService categoryService;
     @GetMapping("/list")
     public String getAllCourse(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage,
                                             @RequestParam(required = false, defaultValue = "5") Integer pageSize,
@@ -85,11 +84,21 @@ public class CourseController {
 
 //  Adding new course
     @GetMapping("/add")
-    public String addCourse(Model model) {
+    public String addCourse(Model model, HttpSession session) {
+        AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+        if (userLogin == null) {
+            return "redirect:/login";
+        }
         CourseResponse courseResponse = new CourseResponse();
         courseResponse.setCourseId(0L);
+        List<CategoryResponse> categories = new ArrayList<>();
+        ApiResponse<List<CategoryResponse>> categoryResponse = categoryService.getAll(userLogin.getAccessToken());
+        if (categoryResponse != null) {
+            categories = categoryResponse.getPayload();
+        }
         model.addAttribute("course",courseResponse);
         model.addAttribute("isUpdate", false);
+        model.addAttribute("categories", categories);
         return "course-update";
     }
 //    Update course

@@ -25,5 +25,5 @@ public class CourseResponse implements Serializable {
 
     private Long teacherId;
     private List<ChapterResponse> chapters = new ArrayList<>();  // Danh sách chapters
-    private Set<CategoryRespone> categories = new HashSet<>();
+    private Set<CategoryResponse> categories = new HashSet<>();
 }
