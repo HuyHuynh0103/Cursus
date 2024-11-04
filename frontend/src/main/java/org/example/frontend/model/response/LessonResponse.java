@@ -10,6 +10,7 @@ import java.io.Serializable;
 public class LessonResponse implements Serializable {
     // Thông tin Bài học trả về
     private Long lessonId;
+    private Long chapterId;
     private String title;
     private String content;
     private String video;

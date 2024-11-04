@@ -1,7 +1,10 @@
 package org.example.frontend.service.impl;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.frontend.model.request.ChapterRequest;
 import org.example.frontend.model.request.LessonRequest;
 import org.example.frontend.model.response.ApiResponse;
+import org.example.frontend.model.response.ChapterResponse;
 import org.example.frontend.model.response.LessonResponse;
 import org.example.frontend.service.LessonService;
 import org.example.frontend.util.ConstantUtil;
@@ -9,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -21,143 +25,154 @@ public class LessonServiceImpl implements LessonService {
     @Autowired
     private RestTemplate restTemplate;
 
-    private String apiUrl = ConstantUtil.HOST_URL + "/api/lesson";
+    private final String API_URL_LESSON = ConstantUtil.HOST_URL + "/api/lessons";
 
+    // Get all lessons with pagination
     @Override
-    public ApiResponse<List<LessonResponse>> getAllLessons(int currentPage, int size) {
+    public ApiResponse<List<LessonResponse>> getAllLessons(int currentPage, int size, String accessToken) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(API_URL_LESSON)
+                .queryParam("currentPage", currentPage)
+                .queryParam("size", size);
+
+        HttpHeaders httpHeaders = createAuthHeaders(accessToken);
+        HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
+
         try {
-            Map<String, Object> params = new HashMap<>();
-            params.put("currentPage", currentPage);
-            params.put("size", size);
-
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiUrl);
-            for (Map.Entry<String, Object> entry : params.entrySet()) {
-                builder.queryParam(entry.getKey(), entry.getValue());
-            }
-
             ResponseEntity<ApiResponse<List<LessonResponse>>> responseEntity = restTemplate.exchange(
-                    builder.toUriString(),
-                    HttpMethod.GET,
-                    null,
-                    new ParameterizedTypeReference<>() {}
-            );
-
-            ApiResponse<List<LessonResponse>> apiResponse = responseEntity.getBody();
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return apiResponse;
-            }
-
-            return null;
+                    builder.toUriString(), HttpMethod.GET, httpEntity, new ParameterizedTypeReference<ApiResponse<List<LessonResponse>>>() {});
+            return responseEntity.getBody();
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
 
+    // Get lesson by lesson ID
     @Override
-    public ApiResponse<LessonResponse> getLessonById(Long lessonId) {
+    public ApiResponse<LessonResponse> getLessonById(Long lessonId, String accessToken) {
+        HttpHeaders httpHeaders = createAuthHeaders(accessToken);
+        HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
+
         try {
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiUrl + "/id/" + lessonId);
-
             ResponseEntity<ApiResponse<LessonResponse>> responseEntity = restTemplate.exchange(
-                    builder.toUriString(),
-                    HttpMethod.GET,
-                    null,
-                    new ParameterizedTypeReference<>() {}
-            );
-
-            ApiResponse<LessonResponse> apiResponse = responseEntity.getBody();
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return apiResponse;
-            }
-
-            return null;
+                    API_URL_LESSON + "/detail" +"/" + lessonId, HttpMethod.GET, httpEntity, new ParameterizedTypeReference<>() {});
+            return responseEntity.getBody();
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
 
+
+    // Create a lesson
     @Override
-    public ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest) {
+    public ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/lessons/save",
+                HttpMethod.POST,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
+        ).getBody();
+    }
+
+
+    // Update a lesson by lesson ID
+    @Override
+    public ApiResponse<LessonResponse> updateLesson(LessonRequest lessonRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/lessons/save",
+                HttpMethod.POST,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
+        ).getBody();
+    }
+
+    // Get lessons by chapter ID
+    @Override
+    public ApiResponse<List<LessonResponse>> getLessonsByChapterId(Long chapterId, int currentPage, int size, String accessToken) {
+        String url = API_URL_LESSON + "/chapter";
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
+                .queryParam("chapterId", chapterId)
+                .queryParam("currentPage", currentPage)
+                .queryParam("size", size);
+
+        HttpEntity<String> httpEntity = new HttpEntity<>(createAuthHeaders(accessToken));
+        ResponseEntity<ApiResponse<List<LessonResponse>>> responseEntity =
+                restTemplate.exchange(builder.toUriString(),
+                        HttpMethod.GET,
+                        httpEntity,
+                        new ParameterizedTypeReference<ApiResponse<List<LessonResponse>>>() {});
+
+        return responseEntity.getBody();
+    }
+
+
+    @Override
+    public ApiResponse<LessonResponse> saveLessonByChapterId(Long chapterId, LessonRequest lessonRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<LessonRequest> httpEntity = new HttpEntity<>(lessonRequest, headers);
-
             ResponseEntity<ApiResponse<LessonResponse>> responseEntity = restTemplate.exchange(
-                    apiUrl,
+                    API_URL_LESSON + "/chapter/" + chapterId,
                     HttpMethod.POST,
-                    httpEntity,
-                    new ParameterizedTypeReference<>() {}
+                    entity,
+                    new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
             );
 
-            ApiResponse<LessonResponse> apiResponse = responseEntity.getBody();
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return apiResponse;
-            }
-
-            return null;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            return responseEntity.getBody();
+        } catch (HttpClientErrorException ex) {
+            return handleClientException(ex);
         }
     }
 
+
+            // Delete a lesson by lesson ID
     @Override
-    public ApiResponse<LessonResponse> updateLesson(Long lessonId, LessonRequest lessonRequest) {
+    public ApiResponse<Void> deleteLesson(Long lessonId, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-
-            HttpEntity<LessonRequest> httpEntity = new HttpEntity<>(lessonRequest, headers);
-
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiUrl + "/id/" + lessonId);
-
-            ResponseEntity<ApiResponse<LessonResponse>> responseEntity = restTemplate.exchange(
-                    builder.toUriString(),
-                    HttpMethod.PUT,
-                    httpEntity,
-                    new ParameterizedTypeReference<>() {}
-            );
-
-            ApiResponse<LessonResponse> apiResponse = responseEntity.getBody();
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return apiResponse;
-            }
-
-            return null;
+            ResponseEntity<ApiResponse<Void>> response = restTemplate.exchange(
+                    API_URL_LESSON + "/delete" + lessonId, HttpMethod.DELETE, entity, new ParameterizedTypeReference<>() {});
+            return response.getBody();
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
 
-    @Override
-    public ApiResponse deleteLesson(Long lessonId) {
-        try {
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(apiUrl + "/id/" + lessonId);
-
-            ResponseEntity<ApiResponse<Void>> responseEntity = restTemplate.exchange(
-                    builder.toUriString(),
-                    HttpMethod.DELETE,
-                    null,
-                    new ParameterizedTypeReference<>() {}
-            );
-
-            ApiResponse<Void> apiResponse = responseEntity.getBody();
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return apiResponse;
-            }
-
-            return null;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    // Helper method to create headers with authorization
+    private HttpHeaders createAuthHeaders(String accessToken) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + accessToken);
+        return headers;
     }
 
-
+    // Handle client exceptions and convert response to ApiResponse
+    private ApiResponse handleClientException(HttpClientErrorException ex) {
+        try {
+            if (ex.getStatusCode() != HttpStatus.OK) {
+                ObjectMapper objectMapper = new ObjectMapper();
+                return objectMapper.readValue(ex.getResponseBodyAsString(), ApiResponse.class);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
 
 }
