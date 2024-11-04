@@ -77,4 +77,9 @@ public class CourseServiceImpl implements CourseService {
 
         return courseRepository.save(course);
     }
+
+    @Override
+    public Set<Category> getCategoriesByCourseId(Long courseId) {
+        return courseRepository.findCategoriesByCourseId(courseId);
+    }
 }

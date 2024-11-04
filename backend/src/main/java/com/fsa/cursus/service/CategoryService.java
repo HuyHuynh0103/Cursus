@@ -17,4 +17,5 @@ public interface    CategoryService {
 
     List<Category> getAllCategories();
 
+    List<Category> getCategoriesByCourse(Long courseId);
 }

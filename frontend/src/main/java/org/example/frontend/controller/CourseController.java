@@ -1,6 +1,7 @@
 package org.example.frontend.controller;
 
 
+import com.fsa.cursus.model.entity.Category;
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.*;
@@ -12,10 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Controller
 @RequestMapping(value = "/course")
@@ -110,10 +108,25 @@ public class CourseController {
                 return "redirect:/login";
             }
 
+            List<CategoryResponse> categories = new ArrayList<>();
+            ApiResponse<List<CategoryResponse>> categoryResponse = categoryService.getAll(userLogin.getAccessToken());
+            if (categoryResponse != null) {
+                categories = categoryResponse.getPayload();
+            }
             ApiResponse<CourseResponse> apiResponse = courseService.getCourseById(id, userLogin.getAccessToken());
             if (apiResponse != null) {
-                model.addAttribute("course", apiResponse.getPayload());
+                CourseResponse course = apiResponse.getPayload();
+                model.addAttribute("course", course);
                 model.addAttribute("isUpdate", true);
+                model.addAttribute("categories", categories);
+
+                // Create a list of selected category IDs for easier access in the template
+                Set<CategoryResponse> selectedCategoryIds = course.getCategories();
+                Set<Long> selectedCategoryIdSet = new HashSet<>();
+                for (CategoryResponse selected : selectedCategoryIds) {
+                    selectedCategoryIdSet.add(selected.getCategoryId());
+                }
+                model.addAttribute("selectedCategoryIdSet", selectedCategoryIdSet);
                 return "course-update";
             }
 
