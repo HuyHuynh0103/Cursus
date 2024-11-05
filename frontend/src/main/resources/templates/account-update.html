@@ -34,33 +34,38 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12">
-                    <div class="card">
+                    <div class="card card-primary">
                         <div class="card-header">
                             <h3 class="card-title"
                                 th:text="${isUpdate ? 'Update Account Information' : 'Account Information'}"></h3>
                         </div>
-                        <div class="card-body">
-                            <form th:action="${isUpdate ? '/account/update/' + account.accountId : '/account/save'}"
-                                  method="post"
-                                  th:object="${account}"
-                                  enctype="multipart/form-data">
-
+                        <form th:action="${isUpdate ? '/account/update/' + account.accountId : '/account/save'}"
+                              method="post"
+                              th:object="${account}"
+                              enctype="multipart/form-data">
+                            <div class="card-body">
                                 <div class="form-group row">
-                                    <label for="email" class="col-sm-3 col-form-label">Email</label>
+                                    <label for="email" class="col-sm-3 col-form-label">
+                                        Email <span style="color: red;">*</span>
+                                    </label>
+
                                     <div class="col-sm-9">
                                         <input type="email" class="form-control" id="email" placeholder="Enter email"
                                                th:field="*{email}" required>
-                                        <div th:if="${#fields.hasErrors('email')}" class="text-danger">
-                                            <span th:errors="*{email}">Email Error</span>
+                                        <div th:if="${error}" class="text-danger">
+                                            <span th:text="${error}">Error Message</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="file" class="col-sm-3 col-form-label">Image</label>
+                                    <label for="customFile" class="col-sm-3 col-form-label">Image</label>
                                     <div class="col-sm-9">
-                                        <input type="file" name="file" class="form-control" id="file"
-                                               onchange="previewImage(event)">
+                                        <div class="custom-file">
+                                            <input type="file" class="custom-file-input" id="customFile" name="file"
+                                                   onchange="previewImage(event)" th:field="*{file}">
+                                            <label class="custom-file-label" for="customFile">Choose file</label>
+                                        </div>
                                         <div class="mt-3">
                                             <img id="imagePreview"
                                                  th:src="${isUpdate ? (account.avatar ?: '/img/no-img-available.jpg') : '/img/no-img-available.jpg'}"
@@ -71,7 +76,9 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="username" class="col-sm-3 col-form-label">Username</label>
+                                    <label for="username" class="col-sm-3 col-form-label">Username
+                                        <span style="color: red;">*</span>
+                                    </label>
                                     <div class="col-sm-9">
                                         <input type="text" class="form-control" id="username"
                                                placeholder="Enter username"
@@ -83,7 +90,9 @@
                                 </div>
 
                                 <div class="form-group row" th:if="${!isUpdate}">
-                                    <label for="password" class="col-sm-3 col-form-label">Password</label>
+                                    <label for="password" class="col-sm-3 col-form-label">Password
+                                        <span style="color: red;">*</span>
+                                    </label>
                                     <div class="col-sm-9">
                                         <input type="password" class="form-control" id="password"
                                                placeholder="Enter password"
@@ -95,7 +104,9 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="fullName" class="col-sm-3 col-form-label">Full Name</label>
+                                    <label for="fullName" class="col-sm-3 col-form-label">Full Name
+                                        <span style="color: red;">*</span>
+                                    </label>
                                     <div class="col-sm-9">
                                         <input type="text" class="form-control" id="fullName"
                                                placeholder="Enter full name"
@@ -107,7 +118,9 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="role" class="col-sm-3 col-form-label">Role</label>
+                                    <label for="role" class="col-sm-3 col-form-label">Role
+                                        <span style="color: red;">*</span>
+                                    </label>
                                     <div class="col-sm-9">
                                         <select class="form-control" id="role" th:field="*{role}" required>
                                             <option value="">Select Role</option>
@@ -122,26 +135,46 @@
                                 </div>
 
                                 <div class="form-group row">
-                                    <label for="status" class="col-sm-3 col-form-label">Status</label>
-                                    <div class="col-sm-9">
-                                        <select class="form-control" id="status" th:field="*{status}" required>
-                                            <option value="true">Active</option>
-                                            <option value="false">Inactive</option>
-                                        </select>
-                                        <div th:if="${#fields.hasErrors('status')}" class="text-danger">
+                                    <label class="col-sm-3 col-form-label">Status
+                                        <span style="color: red;">*</span>
+                                    </label>
+                                    <div class="col-sm-9 d-flex align-items-center">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="customSwitchStatus"
+                                                   name="status" th:field="*{status}"
+                                                   value="true"
+                                                   th:checked="${account.status}">
+                                            <label class="custom-control-label" for="customSwitchStatus">Active</label>
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('status')}" class="text-danger mt-2">
                                             <span th:errors="*{status}">Status Error</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <button type="submit" class="btn btn-primary"
-                                            th:text="${isUpdate ? 'Update Account' : 'Save Account'}"></button>
-                                    <a class="btn btn-secondary" href="/account/list">Cancel</a>
+                                <!-- Display createdAt and updatedAt if isUpdate is true -->
+                                <div th:if="${isUpdate}">
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label">Created At</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-static" th:text="${account.createdAtDateTime}"></p>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label">Updated At</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-static" th:text="${account.updatedAtDateTime}"></p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </form>
 
-                        </div>
+                            </div>
+                            <div class="card-footer">
+                                <button type="submit" class="btn btn-primary"
+                                        th:text="${isUpdate ? 'Update Account' : 'Save Account'}"></button>
+                                <a class="btn btn-secondary" href="/account/list">Cancel</a>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>

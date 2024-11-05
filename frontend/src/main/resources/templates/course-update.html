@@ -5,6 +5,8 @@
 <head>
   <meta charset="UTF-8">
   <title th:text="${isUpdate ? 'Update Account' : 'Add Account'}"></title>
+
+</head>
 </head>
 
 <body>
@@ -41,8 +43,7 @@
             </div>
             <div class="card-body" th:object="${course}">
               <form th:action="${isUpdate ? '/course/update/' + course.courseId : '/course/save'}"
-                    method="post"
-                    >
+                    method="post">
 
                 <div class="form-group">
                   <label for="courseName">Course name</label>
@@ -51,6 +52,17 @@
                   <div th:if="${#fields.hasErrors('name')}" class="text-danger">
                     <span th:errors="*{name}">Enter course name</span>
                   </div>
+                </div>
+
+
+                <div class="form-group">
+                  <label for="categories">Choose category:</label>
+                  <select id="categories" name="categoryIds[]" class="form-control select2" multiple="multiple" >
+                    <option th:each="category : ${categories}"
+                            th:text="${category.categoryName}"
+                            th:value="${category.categoryId}"
+                            th:selected="${selectedCategoryIdSet.contains(category.categoryId)}"></option>
+                  </select>
                 </div>
 
                 <div class="form-group">
@@ -90,9 +102,10 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="courseDescription">Course description</label>
-                  <input type="text" class="form-control" id="courseDescription" placeholder="image"
-                         th:field="*{description}" required>
+                    <label for="courseDescription">Course description</label>
+                    <textarea id="courseDescription"
+                              placeholder="Course description" class="form-control" name="courseDescription"
+                              th:field="*{description}" required rows="10"></textarea>
                   <div th:if="${#fields.hasErrors('description')}" class="text-danger">
                     <span th:errors="*{description}"></span>
                   </div>
@@ -113,5 +126,10 @@
     </div>
   </section>
 </div>
+
+
+
+
 </body>
+
 </html>

@@ -15,51 +15,45 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    private ApiResponse createApiResponse(String errorMessage) {
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.error(errorMessage);
+        return apiResponse;
+    }
+
+    private void logException(Exception ex) {
+        System.out.println("Exception: " + ex.getMessage());
+    }
+
     @ExceptionHandler({Exception.class, RuntimeException.class})
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ResponseBody
-    public ApiResponse handleException(Exception ex) {
-        ApiResponse apiResponse = new ApiResponse();
-
-        apiResponse.error("Internal Server Error");
-
-        System.out.println("Exception: " + ex.getMessage());
-
-        return apiResponse;
+    public ApiResponse handleGeneralException(Exception ex) {
+        logException(ex);
+        return createApiResponse("Internal Server Error");
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     @ResponseBody
     public ApiResponse handleBadCredentialsException(BadCredentialsException ex) {
-        ApiResponse apiResponse = new ApiResponse();
-
-        apiResponse.error("Bad credentials");
-
-        System.out.println("Exception: " + ex.getMessage());
-
-        return apiResponse;
+        logException(ex);
+        return createApiResponse("Bad credentials");
     }
 
     @ExceptionHandler({InvalidTokenException.class, AccessDeniedException.class})
     @ResponseStatus(HttpStatus.FORBIDDEN)
     @ResponseBody
     public ApiResponse handleInvalidTokenException(InvalidTokenException ex) {
-        ApiResponse apiResponse = new ApiResponse();
-
-        apiResponse.error("Forbidden");
-
-        System.out.println("Exception: " + ex.getMessage());
-
-        return apiResponse;
+        logException(ex);
+        return createApiResponse("Forbidden");
     }
 
     @ExceptionHandler(DataNotFoundException.class)
     public ResponseEntity<ApiResponse> handleDataNotFoundException(DataNotFoundException ex) {
+        logException(ex);
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.setMessage(ex.getMessage());
         return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
     }
-
 }
-

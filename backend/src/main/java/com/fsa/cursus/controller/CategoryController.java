@@ -20,6 +20,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/categories")
 public class CategoryController {
@@ -29,6 +31,17 @@ public class CategoryController {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+    @GetMapping("/all")
+    public ResponseEntity<ApiResponse> getAll() {
+        ApiResponse response = new ApiResponse();
+
+        List<Category> category = categoryService.getAllCategories();
+
+        response.ok("ok", categoryMapper.toCategoryRequest(category));
+
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/list")
     public ResponseEntity<ApiResponse> getAllCategories(@RequestParam(defaultValue = "1") Integer currentPage,
@@ -65,10 +78,10 @@ public class CategoryController {
     @PutMapping("/id/{categoryId}")
     public ResponseEntity<ApiResponse> updateCategory(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
 
-        Category updatedCategory = categoryService.getCategoryById(id);
+
         categoryRequest.setCategoryId(id);
 
-        categoryService.saveOrUpdate(categoryRequest);
+        Category updatedCategory = categoryService.saveOrUpdate(categoryRequest);
 
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.ok("ok", categoryMapper.toCategoryRequest(updatedCategory));

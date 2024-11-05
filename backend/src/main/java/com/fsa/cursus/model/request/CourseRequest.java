@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -20,4 +21,5 @@ public class CourseRequest implements Serializable {
     private double price;
 
     private Long teacherId;
+    private Set<Long> categoryIds;
 }

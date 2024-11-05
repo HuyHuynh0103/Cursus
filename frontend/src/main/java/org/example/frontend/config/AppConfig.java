@@ -28,7 +28,10 @@ public class AppConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Registering resource handlers for static files
         registry.addResourceHandler("/favicon.ico").addResourceLocations("classpath:/static/");
-        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/", "classpath:/resources/", "classpath:/static/img/, classpath:/static/css/, classpath:/static/js/");
+        registry.addResourceHandler("/**")
+                .addResourceLocations("classpath:/static/")  // Base location for all static files
+                .addResourceLocations("classpath:/resources/"); // Additional location if needed
     }
 }

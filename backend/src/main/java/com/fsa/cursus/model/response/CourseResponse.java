@@ -4,6 +4,8 @@ package com.fsa.cursus.model.response;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Getter
 @Setter
 public class CourseResponse {
@@ -19,5 +21,5 @@ public class CourseResponse {
 
     // Tài Khoản
     private AccountResponse account;
-
+    private Set<CategoryResponse> categories;
 }

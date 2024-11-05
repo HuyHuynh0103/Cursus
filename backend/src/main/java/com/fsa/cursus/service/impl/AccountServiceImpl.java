@@ -9,7 +9,9 @@ import org.example.frontend.model.request.AccountRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -41,13 +43,13 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account saveOrUpdate(Account account) {
-//        account.setStatus(true);
         return accountRepository.save(account);
     }
 
     @Override
     public Page<Account> getAllAccount(Pageable pageable) {
-        return accountRepository.findAll(pageable);
+        Pageable sortedByUpdatedAt = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("updatedAt").descending());
+        return accountRepository.findAll(sortedByUpdatedAt);
     }
 
     @Override

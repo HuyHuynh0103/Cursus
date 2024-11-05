@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Setter
 @Getter
 @NoArgsConstructor
@@ -21,4 +23,5 @@ public class CourseRequest {
     private double price;
 
     private Long teacherId;
+    Set<Long> categoryIds;
 }
