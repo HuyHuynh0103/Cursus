@@ -57,7 +57,7 @@ public class ChapterServiceImpl implements ChapterService {
 
         try {
             ResponseEntity<ApiResponse<ChapterResponse>> responseEntity = restTemplate.exchange(
-                    API_URL_CHAPTER +"/detail" +"/" + chapterId, HttpMethod.GET, httpEntity, new ParameterizedTypeReference<>() {});
+                    API_URL_CHAPTER + "/" + chapterId, HttpMethod.GET, httpEntity, new ParameterizedTypeReference<>() {});
             return responseEntity.getBody();
         } catch (HttpClientErrorException ex) {
             ex.printStackTrace();
