@@ -18,4 +18,5 @@ public interface ChapterService {
     Chapter createChapterByCourseId(Long courseId, ChapterRequest request);
     Page<Chapter> getAllChaptersByCourseId(Long courseId, Pageable pageable);
     Chapter updateChapter(Long chapterId, ChapterRequest request);
+
 }

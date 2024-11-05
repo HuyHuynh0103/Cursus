@@ -29,7 +29,7 @@ public class Chapter implements Serializable {
   @JoinColumn(name = "course_id")  // Khóa ngoại liên kết với bảng Course
   private Course course;
 
-  @OneToMany(mappedBy = "chapter", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+  @OneToMany(mappedBy = "chapter", fetch = FetchType.LAZY, orphanRemoval = true)
   private List<Lesson> lessons = new ArrayList<>();  // Một chương có nhiều bài học
 
 }

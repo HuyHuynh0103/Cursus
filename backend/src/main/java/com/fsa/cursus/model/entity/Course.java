@@ -53,10 +53,10 @@ public class Course implements Serializable {
    * Relations
    *
    * */
-  @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+  @OneToMany(mappedBy = "course", fetch = FetchType.LAZY, orphanRemoval = true)
   private Set<Feedback> feedbacks = new HashSet<>();
 
-  @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+  @OneToMany(mappedBy = "course", fetch = FetchType.LAZY, orphanRemoval = true)
   private List<Chapter> chapters = new ArrayList<>();  // Một khóa học có nhiều chương
 
   @ManyToOne

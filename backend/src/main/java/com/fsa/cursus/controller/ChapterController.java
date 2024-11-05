@@ -36,47 +36,36 @@ public class ChapterController {
 
     // Get all chapters by course ID with pagination
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @GetMapping("/course/{courseId}")
+    @GetMapping("/course")
     public ResponseEntity<ApiResponse> getAllChaptersByCourseId(
-            @PathVariable Long courseId,
+            @RequestParam(required = true) Long courseId,
             @RequestParam(defaultValue = "1") Integer currentPage,
             @RequestParam(defaultValue = "10") Integer size) {
-        try {
-            Pageable pageable = PageRequest.of(currentPage - 1, size);
-            System.out.println("Fetching chapters for courseId: " + courseId + " with pageable: " + pageable);
+        Pageable pageable = PageRequest.of(currentPage - 1, size);
+        Page<Chapter> chapterPage = chapterService.getAllChaptersByCourseId(courseId, pageable);
 
-            Page<Chapter> chapterPage = chapterService.getAllChaptersByCourseId(courseId, pageable);
+        ApiResponse apiResponse = new ApiResponse();
+        apiResponse.ok(chapterMapper.convertToDTO(chapterPage.getContent()));
+        apiResponse.setPaginationMetadata(chapterPage.getTotalElements(), chapterPage.getTotalPages(), currentPage, size);
 
-            System.out.println("Chapters found: " + chapterPage.getContent().size());
-
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.ok(chapterMapper.convertToDTO(chapterPage.getContent()));
-            apiResponse.setPaginationMetadata(chapterPage.getTotalElements(), chapterPage.getTotalPages(), currentPage, size);
-
-            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
-        } catch (Exception e) {
-            e.printStackTrace();
-            ApiResponse errorResponse = new ApiResponse();
-            errorResponse.setMessage("Error fetching chapters: " + e.getMessage());
-            return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
     // Lấy thông tin theo chapter ID
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping(value = "/{chapterId}")
     public ResponseEntity<ApiResponse> getChapterById(@PathVariable Long chapterId){
+
         Chapter chapter = chapterService.getChapterById(chapterId);
 
-        if(chapter == null) {
-            // trả về 404
-            return ResponseEntity.notFound().build();
+        ApiResponse apiResponse = new ApiResponse();
+        if (chapter != null){
+            apiResponse.ok("OK", chapterMapper.convertToDTO(chapter));
+        } else {
+            apiResponse.ok("Chapter cannot be found", HttpStatus.NOT_FOUND);
         }
-        // trả về 200
-        ApiResponse response = new ApiResponse();
-        response.ok("OK", chapterMapper.convertToDTO(chapter));
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(apiResponse);
     }
 
     // Tạo mới thông tin chapter
@@ -119,7 +108,6 @@ public class ChapterController {
             apiResponse.setMessage("Validation Error");
             return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
-
         try {
             Chapter updatedChapter = chapterService.updateChapter(chapterId, request);
             ApiResponse apiResponse = new ApiResponse();
@@ -150,18 +138,31 @@ public class ChapterController {
         return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @PostMapping("/save")
+    public ResponseEntity<ApiResponse> saveChapter(
+            @Valid @RequestBody ChapterRequest request,
+            BindingResult bindingResult) {
 
-    // Delete chapter by ID
-    @DeleteMapping("/{chapterId}")
-    public ResponseEntity<ApiResponse> deleteChapter(@PathVariable Long chapterId) {
-        boolean isDeleted = chapterService.deleteChapterById(chapterId);
         ApiResponse apiResponse = new ApiResponse();
 
-        if (isDeleted) {
-            apiResponse.setMessage("Delete success");
-            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+        if (bindingResult.hasErrors()) {
+            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
-        apiResponse.setMessage("Delete fail");
-        return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+
+        try {
+            // Save the chapter
+            Chapter result = chapterService.saveChapter(request);
+            apiResponse.ok(chapterMapper.convertToDTO(result));
+            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
+        } catch (DataNotFoundException e) {
+            apiResponse.setMessage("Course not found: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            apiResponse.setMessage("Failed to save chapter: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
+
 }

@@ -23,11 +23,18 @@ public class LessonMapper {
         LessonResponse lessonResponse = new LessonResponse();
         // Gán các giá trị từ entity Lesson vào DTO
         lessonResponse.setLessonId(lesson.getLessonId());
-        lessonResponse.setTitle(lessonResponse.getTitle());
-        lessonResponse.setContent(lessonResponse.getContent());
-        lessonResponse.setVideo(lessonResponse.getVideo());
+        lessonResponse.setTitle(lesson.getTitle());
+        lessonResponse.setContent(lesson.getContent());
+        lessonResponse.setVideo(lesson.getVideo());
         lessonResponse.setDuration(lesson.getDuration());
-        lessonResponse.setStatus(lessonResponse.isStatus());
+        lessonResponse.setStatus(lesson.isStatus());
+
+        lessonResponse.setChapterId(lesson.getChapter().getChapterId());
+
+        // Set the Chapter ID from the associated Chapter entity
+        if (lesson.getChapter() != null) {
+            lessonResponse.setChapterId(lesson.getChapter().getChapterId());
+        }
 
         // Trả về đối tượng LessonResponse sau khi đã gán đầy đủ dữ liệu
         return lessonResponse;
