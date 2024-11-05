@@ -42,21 +42,19 @@
             <div class="card-body">
               <table id="table-view" class="table table-bordered table-striped table-hover">
                 <thead>
-                <tr>
+                <tr class="text-center">
                   <th style="width: 150px;">#ID</th>
                   <th>Title</th>
                   <th>Description</th>
-<!--                  <th>Course ID</th>-->
-<!--                  <th>Lessons</th>-->
+
                   <th style="width: 150px;">Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="chapter : ${chapterList}">
                   <td class="text-center" th:text="${chapter.chapterId}"></td>
-                  <td th:text="${chapter.title}"></td>
-                  <td th:text="${chapter.description}"></td>
-<!--                  <td th:text="${chapter.courseId}"></td>-->
+                  <td class="text-center" th:text="${chapter.title}"></td>
+                  <td class="text-center" th:text="${chapter.description}"></td>
 
                   <td class="d-flex">
 
@@ -85,17 +83,20 @@
                 <ul class="pagination">
                   <li th:class="${currentPage == 1 ? 'page-item disabled' : 'page-item'}">
                     <a class="page-link"
-                       th:href="@{'/chapter/list?courseId=' + ${courseId} + '&currentPage=' + (${currentPage - 1}) + '&size=' + ${size}}">Previous</a>
+                       th:href="@{'/chapter/list?currentPage=' + ${currentPage - 1} + '&courseId=' + ${courseId} + '&size=' + ${size}}">Previous</a>
                   </li>
-                  <li th:each="pageNumber : ${#numbers.sequence(1, totalPages)}"
-                      th:class="${currentPage == pageNumber ? 'page-item active' : 'page-item'}">
+
+                  <li th:class="${currentPage == pageNumber ? 'page-item active' : 'page-item'}"
+                      th:each="pageNumber: ${#numbers.sequence(1, totalPages)}">
                     <a class="page-link"
-                       th:href="@{'/chapter/list?courseId=' + ${courseId} + '&currentPage=' + ${pageNumber} + '&size=' + ${size}}"
-                       th:text="${pageNumber}">1</a>
+                       th:href="@{'/chapter/list?currentPage=' + ${pageNumber} + '&courseId=' + ${courseId} + '&size=' + ${size}}"
+                       th:text="${pageNumber}">
+                    </a>
                   </li>
+
                   <li th:class="${currentPage == totalPages ? 'page-item disabled' : 'page-item'}">
                     <a class="page-link"
-                       th:href="@{'/chapter/list?courseId=' + ${courseId} + '&currentPage=' + (${currentPage + 1}) + '&size=' + ${size}}">Next</a>
+                       th:href="@{'/chapter/list?currentPage=' + ${currentPage + 1} + '&courseId=' + ${courseId} + '&size=' + ${size}}">Next</a>
                   </li>
                 </ul>
               </nav>

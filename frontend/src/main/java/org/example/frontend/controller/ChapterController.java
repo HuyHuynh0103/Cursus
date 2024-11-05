@@ -60,8 +60,8 @@ public class ChapterController {
             model.addAttribute("size", size);
 
 
-            // Add a new, empty Chapter object to avoid Thymeleaf errors
-            model.addAttribute("chapter", new ChapterResponse());
+//            // Add a new, empty Chapter object to avoid Thymeleaf errors
+//            model.addAttribute("chapter", new ChapterResponse());
 
             return "chapter-list";
         } catch (Exception ex) {
@@ -106,6 +106,7 @@ public class ChapterController {
 
             // Tạo một Chapter mới và gán courseId
             ChapterResponse chapterResponse = new ChapterResponse();
+            chapterResponse.setChapterId(0L);
 
             chapterResponse.setCourseId(courseId);
             model.addAttribute("chapter", chapterResponse);
@@ -118,6 +119,7 @@ public class ChapterController {
         }
     }
 
+    // Display chapter update form
     @GetMapping("/update/{chapterId}")
     public String updateChapter(Model model, @PathVariable Long chapterId, HttpSession session) {
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");

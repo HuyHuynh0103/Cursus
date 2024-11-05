@@ -41,7 +41,7 @@
             </div>
             <div class="card-body">
               <form th:action="@{'/chapter/save'(courseId=${courseId})}" method="post" th:object="${chapter}">
-<!--                  <input type="hidden" th:field="*{chapterId}" th:value="${chapter.chapterId != null ? chapter.chapterId : 0}">-->
+                  <input type="hidden" th:field="*{chapterId}">
 <!--                  <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />-->
 
                 <!-- Chapter Title -->
