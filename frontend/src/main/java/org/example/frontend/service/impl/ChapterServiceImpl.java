@@ -65,11 +65,13 @@ public class ChapterServiceImpl implements ChapterService {
         }
     }
 
+
     // Create a new chapter with access token
     @Override
     public ApiResponse<ChapterResponse> createChapter(ChapterRequest chapterRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
         headers.setContentType(MediaType.APPLICATION_JSON);
+
         HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
 
         return restTemplate.exchange(
@@ -85,6 +87,7 @@ public class ChapterServiceImpl implements ChapterService {
     public ApiResponse<ChapterResponse> updateChapter(ChapterRequest chapterRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
         headers.setContentType(MediaType.APPLICATION_JSON);
+
         HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
 
         return restTemplate.exchange(
@@ -95,33 +98,23 @@ public class ChapterServiceImpl implements ChapterService {
         ).getBody();
     }
 
-    // Delete chapter with access token
-    @Override
-    public ApiResponse<Void> deleteChapter(Long chapterId, String accessToken) {
-        HttpHeaders headers = createAuthHeaders(accessToken);
-        HttpEntity<String> entity = new HttpEntity<>(headers);
 
-        try {
-            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
-                    API_URL_CHAPTER + "/" + chapterId, HttpMethod.DELETE, entity, ApiResponse.class);
-            return responseEntity.getBody();
-        } catch (HttpClientErrorException ex) {
-            return handleClientException(ex);
-        }
-    }
 
     // Get chapters by course ID with pagination and access token
     @Override
     public ApiResponse<List<ChapterResponse>> getChaptersByCourseId(Long courseId, int currentPage, int size, String accessToken) {
-        String url = API_URL_CHAPTER + "/course/" + courseId;
+        String url = API_URL_CHAPTER + "/course";
 
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url)
+                .queryParam("courseId", courseId)
                 .queryParam("currentPage", currentPage)
                 .queryParam("size", size);
 
         HttpEntity<String> httpEntity = new HttpEntity<>(createAuthHeaders(accessToken));
         ResponseEntity<ApiResponse<List<ChapterResponse>>> responseEntity =
-                restTemplate.exchange(builder.toUriString(), HttpMethod.GET, httpEntity,
+                restTemplate.exchange(builder.toUriString(),
+                        HttpMethod.GET,
+                        httpEntity,
                         new ParameterizedTypeReference<ApiResponse<List<ChapterResponse>>>() {});
 
         return responseEntity.getBody();
@@ -141,6 +134,21 @@ public class ChapterServiceImpl implements ChapterService {
                     new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
             );
 
+            return responseEntity.getBody();
+        } catch (HttpClientErrorException ex) {
+            return handleClientException(ex);
+        }
+    }
+
+    // Delete chapter with access token
+    @Override
+    public ApiResponse<Void> deleteChapter(Long chapterId, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
+                    API_URL_CHAPTER + "/delete/" + chapterId, HttpMethod.DELETE, entity, ApiResponse.class);
             return responseEntity.getBody();
         } catch (HttpClientErrorException ex) {
             return handleClientException(ex);

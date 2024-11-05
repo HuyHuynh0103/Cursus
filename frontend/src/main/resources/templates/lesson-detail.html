@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html layout:decorate="~{shared/layout}" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Lesson Detail</title>
+</head>
+
+<body>
+
+<div layout:fragment="content">
+  <!-- Content Header (Page header) -->
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>Lesson "<span th:text="${lesson.title}"></span>" Detail</h1>
+        </div>
+        <div class="col-sm-6">
+          <ol class="breadcrumb float-sm-right">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{'/lesson/list?chapterId=' + ${chapterId}}">Lesson List</a></li>
+            <li class="breadcrumb-item active">Lesson Detail</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Lesson Information</h3>
+            </div>
+            <div class="card-body">
+              <table class="table table-bordered">
+                <tbody>
+                <tr>
+                  <th>Lesson ID</th>
+                  <td th:text="${lesson.lessonId}"></td>
+                </tr>
+                <tr>
+                  <th>Chapter ID</th>
+                  <td th:text="${lesson.chapterId}"></td>
+                </tr>
+                <tr>
+                  <th>Title</th>
+                  <td th:text="${lesson.title}"></td>
+                </tr>
+                <tr>
+                  <th>Content</th>
+                  <td th:text="${lesson.content}"></td>
+                </tr>
+                <tr>
+                  <th>Video</th>
+                  <td th:text="${lesson.video}"></td>
+                </tr>
+                <tr>
+                  <th>Duration (minutes)</th>
+                  <td th:text="${lesson.duration}"></td>
+                </tr>
+                <tr>
+                  <th>Status</th>
+                  <td th:text="${lesson.status ? 'Active' : 'Inactive'}"></td>
+                </tr>
+                </tbody>
+              </table>
+              <div class="form-group mt-3">
+                <a class="btn btn-warning" th:href="@{'/lesson/update/' + ${lesson.lessonId}}">Edit Lesson</a>
+                <a class="btn btn-secondary" th:href="@{'/lesson/list?chapterId=' + ${chapterId}}">Back to List</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -6,6 +6,7 @@ import org.example.frontend.model.request.ChapterRequest;
 import org.example.frontend.model.response.ApiResponse;
 import org.example.frontend.model.response.AuthResponse;
 import org.example.frontend.model.response.ChapterResponse;
+import org.example.frontend.model.response.CourseResponse;
 import org.example.frontend.service.ChapterService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +29,9 @@ public class ChapterController {
     @GetMapping(value = "/list")
     public String getAllChapters(
             Model model,
-            @RequestParam("courseId") Long courseId,
-            @RequestParam(required = false, defaultValue = "1") Integer currentPage,
-            @RequestParam(required = false, defaultValue = "10") Integer size,
+            @RequestParam Long courseId,
+            @RequestParam(defaultValue = "1") Integer currentPage,
+            @RequestParam(defaultValue = "10") Integer size,
             HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -39,27 +40,54 @@ public class ChapterController {
             }
 
             // Call service to get chapters by courseId
-            ApiResponse<List<ChapterResponse>> response = chapterService.getChaptersByCourseId(courseId, currentPage, size, userLogin.getAccessToken());
+            ApiResponse<List<ChapterResponse>> apiResponse = chapterService.getChaptersByCourseId(courseId, currentPage, size, userLogin.getAccessToken());
+
+            System.out.println(apiResponse);
 
             List<ChapterResponse> chapterList = new ArrayList<>();
             Map<String, Object> metadata = new HashMap<>();
 
-            if (response != null) {
-                chapterList = response.getPayload();
-                metadata = response.getMetadata();
+            if (apiResponse != null) {
+                chapterList = apiResponse.getPayload();
+                metadata = apiResponse.getMetadata();
             }
 
+            model.addAttribute("courseId", courseId);
             model.addAttribute("chapterList", chapterList);
             model.addAttribute("totalPages", metadata.get("totalPages"));
             model.addAttribute("totalElements", metadata.get("totalElements"));
             model.addAttribute("currentPage", currentPage);
             model.addAttribute("size", size);
-            model.addAttribute("courseId", courseId);
 
-            // Add a new, empty Chapter object to avoid Thymeleaf errors
-            model.addAttribute("chapter", new ChapterResponse());
+
+//            // Add a new, empty Chapter object to avoid Thymeleaf errors
+//            model.addAttribute("chapter", new ChapterResponse());
 
             return "chapter-list";
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return "error";
+        }
+    }
+
+    //  Get chapter detail
+    @GetMapping("/detail/{chapterId}")
+    public String getChapterById(@PathVariable("chapterId") Long chapterId, Model model, HttpSession session) {
+        try {
+            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+            if (userLogin == null) {
+                return "redirect:/login";
+            }
+
+            ApiResponse<ChapterResponse> apiResponse = chapterService.getChapterById(chapterId, userLogin.getAccessToken());
+            if (apiResponse != null) {
+                model.addAttribute("chapter", apiResponse.getPayload());
+                model.addAttribute("courseId", apiResponse.getPayload().getCourseId());  // Add courseId to model
+
+                return "chapter-detail";
+            }
+
+            return "error"; // Return error view if fetching account data fails
         } catch (Exception ex) {
             ex.printStackTrace();
             return "error";
@@ -78,6 +106,8 @@ public class ChapterController {
 
             // Tạo một Chapter mới và gán courseId
             ChapterResponse chapterResponse = new ChapterResponse();
+            chapterResponse.setChapterId(0L);
+
             chapterResponse.setCourseId(courseId);
             model.addAttribute("chapter", chapterResponse);
             model.addAttribute("isUpdate", false);  // Đánh dấu là thêm mới, không phải cập nhật
@@ -89,6 +119,7 @@ public class ChapterController {
         }
     }
 
+    // Display chapter update form
     @GetMapping("/update/{chapterId}")
     public String updateChapter(Model model, @PathVariable Long chapterId, HttpSession session) {
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -152,80 +183,8 @@ public class ChapterController {
     }
 
 
-
-
-
-//    @GetMapping("/create")
-//    public String createChapter(Model model,
-//                                @RequestParam("courseId") Long courseId) {
-//        ChapterResponse chapterResponse = new ChapterResponse();
-//        chapterResponse.setChapterId(0L);
-//        chapterResponse.setCourseId(courseId);
-//        model.addAttribute("chapter", chapterResponse);
-//        model.addAttribute("isUpdate", false);
-//        return "chapter-update";
-//    }
-
-//    @GetMapping("/update/{chapterId}")
-//    public String updateChapter(Model model,
-//                                @PathVariable("chapterId") Long chapterId,
-//                                HttpSession session) {
-//        try {
-//            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-//            if (userLogin == null) {
-//                return "redirect:/login";
-//            }
-//            ApiResponse<ChapterResponse> apiResponse = chapterService.getChapterById(chapterId, userLogin.getAccessToken());
-//            if (apiResponse != null) {
-//                model.addAttribute("chapter", apiResponse.getPayload());
-//                model.addAttribute("isUpdate", true);
-//                model.addAttribute("courseId", apiResponse.getPayload().getCourseId());
-//                return "chapter-update";
-//            }
-//
-//            return "error"; // Return error view if fetching account data fails
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return "error";
-//        }
-//    }
-
-//    // Save or update chapter with authorization
-//    @PostMapping("/save")
-//    public String saveOrUpdateChapter(
-//            Model model,
-//            @ModelAttribute ChapterRequest chapterRequest,
-//            BindingResult bindingResult,
-//            HttpSession session) {
-//        try {
-//            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-//            if (userLogin == null) {
-//                return "redirect:/login";
-//            }
-//            chapterRequest.setCourseId(chapterRequest.getCourseId());
-//
-//            if (bindingResult.hasErrors()) {
-//                return "account-update"; // Return to the form if there are validation errors
-//            }
-//
-//            if (chapterRequest.getChapterId() != null && chapterRequest.getChapterId() > 0) {
-//                chapterService.updateChapter(chapterRequest, userLogin.getAccessToken());
-//                model.addAttribute("isUpdate", true);
-//            } else {
-//                chapterService.createChapter(chapterRequest, userLogin.getAccessToken());
-//                model.addAttribute("isUpdate", false);
-//            }
-//        } catch (Exception e) {
-//            model.addAttribute("error", "Error saving chapter: " + e.getMessage());
-//            return "chapter-update";
-//        }
-//        return "redirect:/chapter/list?courseId=" + chapterRequest.getCourseId();
-////        return "redirect:/chapter/list?courseId= + courseId";
-//    }
-
-    @PostMapping("/delete")
-    public String deleteChapter(@RequestParam Long chapterId, HttpSession session) {
+    @DeleteMapping("/delete/{chapterId}")
+    public String deleteChapter(@PathVariable Long chapterId, HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {

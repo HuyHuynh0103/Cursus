@@ -4,25 +4,23 @@
 
 <head>
   <meta charset="UTF-8">
-  <title th:text="${isUpdate ? 'Update Account' : 'Add Account'}"></title>
+  <title th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></title>
 </head>
 
 <body>
-
 <div layout:fragment="content">
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 th:text="${isUpdate ? 'Update Course' : 'Add New Course'}"></h1>
+          <h1 th:text="${isUpdate ? 'Update Lesson' : 'Add New Lesson'}"></h1>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="/">Home</a></li>
-            <li class="breadcrumb-item"><a href="/account/list">Account List</a></li>
-            <li class="breadcrumb-item active"
-                th:text="${isUpdate ? 'Update Course' : 'Add Course'}"></li>
+<!--            <li class="breadcrumb-item"><a href="/lesson/list">Lesson List</a></li>-->
+            <li class="breadcrumb-item active" th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></li>
           </ol>
         </div>
       </div>
@@ -36,78 +34,65 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title"
-                  th:text="${isUpdate ? 'Update Course Information' : 'Course Information'}"></h3>
+              <h3 class="card-title" th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></h3>
             </div>
             <div class="card-body">
-              <form th:action="${isUpdate ? '/course/update/' + course.courseId : '/course/save'}"
-                    method="post"
-                    th:object="${course}">
+              <form th:action="@{'/lesson/save'(chapterId=${chapterId})}" method="post" th:object="${lesson}">
+                <input type="hidden" th:field="*{lessonId}" th:value="${lesson.lessonId != null ? lesson.lessonId : 0}">
+                <input type="hidden" th:field="*{chapterId}" th:value="${chapterId}"/>
 
+                <!-- Lesson Title -->
                 <div class="form-group">
-                  <label for="courseName">Course name</label>
-                  <input type="text" class="form-control" id="courseName" placeholder="Enter course name"
-                         th:field="*{name}" required>
-                  <div th:if="${#fields.hasErrors('name')}" class="text-danger">
-                    <span th:errors="*{name}">Enter course name</span>
+                  <label for="lessonTitle">Lesson Title</label>
+                  <input type="text" class="form-control" id="lessonTitle" placeholder="Enter lesson title" th:field="*{title}" required />
+                  <div th:if="${#fields.hasErrors('title')}" class="text-danger">
+                    <span th:errors="*{title}">Enter lesson title</span>
                   </div>
                 </div>
 
+                <!-- Lesson Content -->
                 <div class="form-group">
-                  <label for="coursePrice">Course price</label>
-                  <input type="text" class="form-control" id="coursePrice" placeholder="Enter course price"
-                         th:field="*{price}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{price}">Price invalid</span>
+                  <label for="lessonContent">Lesson Content</label>
+                  <textarea class="form-control" id="lessonContent" placeholder="Enter lesson content" th:field="*{content}" required></textarea>
+                  <div th:if="${#fields.hasErrors('content')}" class="text-danger">
+                    <span th:errors="*{content}">Enter lesson content</span>
                   </div>
                 </div>
 
+                <!-- Video URL -->
                 <div class="form-group">
-                  <label for="courseSummary">Course summary</label>
-                  <input type="text" class="form-control" id="courseSummary" placeholder="Enter course summary"
-                         th:field="*{summary}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{summary}"></span>
+                  <label for="lessonVideo">Video URL</label>
+                  <input type="text" class="form-control" id="lessonVideo" placeholder="Enter video URL" th:field="*{video}" required />
+                  <div th:if="${#fields.hasErrors('video')}" class="text-danger">
+                    <span th:errors="*{video}">Enter video URL</span>
                   </div>
                 </div>
 
+                <!-- Duration -->
                 <div class="form-group">
-                  <label for="courseDuration">Course duration</label>
-                  <input type="text" class="form-control" id="courseDuration" placeholder="Enter course duration"
-                         th:field="*{totalDuration}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{totalDuration}"></span>
+                  <label for="lessonDuration">Duration (minutes)</label>
+                  <input type="number" class="form-control" id="lessonDuration" placeholder="Enter duration in minutes" th:field="*{duration}" required />
+                  <div th:if="${#fields.hasErrors('duration')}" class="text-danger">
+                    <span th:errors="*{duration}">Enter duration</span>
                   </div>
                 </div>
 
+                <!-- Status -->
                 <div class="form-group">
-                  <label for="courseImage">Course image</label>
-                  <input type="text" class="form-control" id="courseImage" placeholder="image"
-                         th:field="*{image}" required>
-                  <div th:if="${#fields.hasErrors('image')}" class="text-danger">
-                    <span th:errors="*{image}"></span>
-                  </div>
+                  <label for="lessonStatus">Status</label>
+                  <select class="form-control" id="lessonStatus" th:field="*{status}">
+                    <option value="true" th:selected="${lesson.status}">Active</option>
+                    <option value="false" th:selected="${!lesson.status}">Inactive</option>
+                  </select>
                 </div>
 
+
+                <!-- Submit and Cancel buttons -->
                 <div class="form-group">
-                  <label for="courseDescription">Course description</label>
-                  <input type="text" class="form-control" id="courseDescription" placeholder="image"
-                         th:field="*{description}" required>
-                  <div th:if="${#fields.hasErrors('description')}" class="text-danger">
-                    <span th:errors="*{description}"></span>
-                  </div>
-                </div>
-                <input type="hidden" class="form-control"
-                       th:if="${isUpdate}" th:field="${course.courseId}">
-                <input type="hidden" class="form-control"
-                       th:if="${!isUpdate}" name="courseId" th:value="0">
-                <div class="form-group">
-                  <button type="submit" class="btn btn-primary"
-                          >SAVE</button>
-                  <a class="btn btn-secondary" href="/course/list">Cancel</a>
+                  <button type="submit" class="btn btn-primary">SAVE</button>
+                  <a class="btn btn-secondary" th:href="@{'/lesson/list?chapterId=' + ${chapterId}}">Back to List</a>
                 </div>
               </form>
-
             </div>
           </div>
         </div>

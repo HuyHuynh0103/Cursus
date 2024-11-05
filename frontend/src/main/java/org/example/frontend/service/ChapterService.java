@@ -27,4 +27,5 @@ public interface ChapterService {
 
     // Cập nhật thông tin chapter với token truy cập
     ApiResponse<ChapterResponse> updateChapter(ChapterRequest chapterRequest, String accessToken);
+
 }
