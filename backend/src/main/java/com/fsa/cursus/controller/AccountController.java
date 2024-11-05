@@ -55,9 +55,7 @@ public class AccountController {
     }
 
     @PutMapping("/id/{accountId}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId,
-                                                     @RequestPart("account") Account account,
-                                                     @RequestPart(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId, @RequestPart("account") Account account, @RequestPart(value = "file", required = false) MultipartFile file) {
         Account existingAccount = accountService.getAccountById(accountId);
         if (existingAccount == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(createApiResponse("Account not found", null));
@@ -69,6 +67,8 @@ public class AccountController {
         existingAccount.setRole(account.getRole());
         existingAccount.setStatus(account.isStatus());
         existingAccount.setEmail(account.getEmail());
+        existingAccount.setUpdatedAt(System.currentTimeMillis());
+        existingAccount.setCreatedAt(existingAccount.getCreatedAt());
 
         // Check if the file is provided for the avatar
         if (file != null && !file.isEmpty()) {
@@ -89,32 +89,26 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<ApiResponse> createAccount(@RequestPart("account") Account account, @RequestPart(value = "file", required = false) MultipartFile file) {
+
+        // Check for existing username or email
         if (accountService.findByUsername(account.getUsername()) != null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(createApiResponse("Username already exists", null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(createApiResponse("Username already exists", null));
         }
         if (accountService.findByEmail(account.getEmail()) != null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(createApiResponse("Email already exists", null));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(createApiResponse("Email already exists", null));
         }
 
-        // Check if the file is provided
-        if (file != null && !file.isEmpty()) {
-            // Upload the file and get the URL
+        // Handle file upload
+        if (file != null) {
             String fileUrl = fileService.uploadFile(file);
-            if (fileUrl == null) {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(createApiResponse("File upload failed", null));
-            }
-            // Set the file URL to the account
             account.setAvatar(fileUrl);
         } else {
-            // Set the avatar to null or a default image URL if no file is uploaded
-            account.setAvatar(null); // or you can set it to a default URL
+            account.setAvatar(null); // or set to a default URL if desired
         }
 
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         Account savedAccount = accountService.saveOrUpdate(account);
-
-        ApiResponse response = createApiResponse("Account created successfully", accountMapper.convertToDTO(savedAccount));
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.ok(createApiResponse("Account created successfully", accountMapper.convertToDTO(savedAccount)));
     }
 
     @GetMapping("/count")

@@ -9,17 +9,21 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(Exception.class) // Xử lý tất cả các loại Exception (ngoại lệ chung)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR) // Đặt trạng thái HTTP trả về là 500 (Internal Server Error)
-    public String handleException(Exception ex) {
+    private void logException(Exception ex) {
         System.out.println("Exception: " + ex.getMessage());
-        return "error"; // Trả về tên trang hiển thị lỗi 500
     }
 
-    @ExceptionHandler(NoResourceFoundException.class)  // Xử lý ngoại lệ NoResourceFoundException (lỗi không tìm thấy tài nguyên, lỗi 404)
-    @ResponseStatus(HttpStatus.NOT_FOUND) // Đặt trạng thái HTTP trả về là 404 (Not Found)
-    public String handleNoHandlerFoundException(Exception ex) {
-        System.out.println("Exception: " + ex.getMessage());
-        return "error"; // Trả về tên trang hiển thị lỗi 404
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public String handleGenericException(Exception ex) {
+        logException(ex);
+        return "error"; // Return the view name for the internal server error
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleNoResourceFoundException(NoResourceFoundException ex) {
+        logException(ex);
+        return "error"; // Return the view name for the not found error
     }
 }

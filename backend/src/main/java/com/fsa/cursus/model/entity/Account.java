@@ -9,6 +9,7 @@ import lombok.Setter;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -51,6 +52,15 @@ public class Account implements Serializable {
 
     @Column(name = "reset_token")
     private String resetToken;
+
+    @Column(name = "reset_token_expiration")
+    private Long resetTokenExpiration;
+
+    @Column(name = "created_at")
+    private long createdAt = System.currentTimeMillis();
+
+    @Column(name = "updated_at")
+    private long updatedAt = System.currentTimeMillis();
 
     public Account(Long accountId) {
         this.accountId = accountId;

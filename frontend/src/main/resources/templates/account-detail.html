@@ -33,7 +33,7 @@
         <div class="container-fluid">
             <div class="row">
                 <div class="col-12">
-                    <div class="card">
+                    <div class="card card-primary">
                         <div class="card-header">
                             <h3 class="card-title">Account Information</h3>
                         </div>
@@ -71,13 +71,21 @@
                                               th:text="${account.status == true ? 'Active' : 'Inactive'}"></span>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th>Created Date</th>
+                                    <td th:text="${account.createdAtDateTime}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Updated Date</th>
+                                    <td th:text="${account.updatedAtDateTime}"></td>
+                                </tr>
                                 </tbody>
                             </table>
-                            <div class="form-group mt-3">
-                                <a class="btn btn-warning" th:href="@{'/account/update/' + ${account.accountId}}">Edit
-                                    Account</a>
-                                <a class="btn btn-secondary" href="/account/list">Back to List</a>
-                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <a class="btn btn-warning" th:href="@{'/account/update/' + ${account.accountId}}">Edit
+                                Account</a>
+                            <a class="btn btn-secondary" href="/account/list">Back to List</a>
                         </div>
                     </div>
                 </div>
