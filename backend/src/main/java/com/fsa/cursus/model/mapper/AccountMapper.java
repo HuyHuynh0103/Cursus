@@ -25,6 +25,8 @@ public class AccountMapper {
         accountResponse.setUsername(account.getUsername());
         accountResponse.setEmail(account.getEmail());
         accountResponse.setAvatar(account.getAvatar());
+        accountResponse.setCreatedAt(account.getCreatedAt());
+        accountResponse.setUpdatedAt(account.getUpdatedAt());
 
         return accountResponse;
     }

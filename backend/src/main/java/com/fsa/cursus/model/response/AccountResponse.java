@@ -17,4 +17,6 @@ public class AccountResponse implements Serializable {
     private boolean status;
     private String password;
     private String avatar;
+    private long createdAt;
+    private long updatedAt;
 }

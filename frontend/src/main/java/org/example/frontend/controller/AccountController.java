@@ -12,7 +12,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,27 +30,36 @@ public class AccountController {
     private AccountService accountService;
 
     @GetMapping("/list")
-    public String getAllAccounts(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage, @RequestParam(required = false, defaultValue = "5") Integer size, HttpSession session) {
+    public String getAllAccounts(Model model,
+                                 @RequestParam(required = false, defaultValue = "1") Integer currentPage,
+                                 @RequestParam(required = false, defaultValue = "5") Integer size,
+                                 HttpSession session,
+                                 @RequestParam(required = false) String msg) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
                 return "redirect:/login";
             }
+
+            // Retrieve accounts and other necessary attributes
             ApiResponse<List<AccountResponse>> apiResponse = accountService.getAllAccounts(currentPage, size, userLogin.getAccessToken());
 
-            List<AccountResponse> accountList = new ArrayList<>();
-            Map<String, Object> metadata = new HashMap<>();
+            List<AccountResponse> accountList = apiResponse.getPayload();
+            Map<String, Object> metadata = apiResponse.getMetadata();
 
-            if (apiResponse != null) {
-                accountList = apiResponse.getPayload();
-                metadata = apiResponse.getMetadata();
-            }
-
+            // Set attributes for the view
             model.addAttribute("accountList", accountList);
             model.addAttribute("totalPages", metadata.get("totalPages"));
             model.addAttribute("totalElements", metadata.get("totalElements"));
             model.addAttribute("currentPage", currentPage);
             model.addAttribute("size", size);
+
+            // Check for the "msg" parameter and add an appropriate message to the model
+            if ("account-add-success".equals(msg)) {
+                model.addAttribute("successMessage", "Account successfully created!");
+            } else if ("account-update-success".equals(msg)) {
+                model.addAttribute("successMessage", "Account successfully updated!");
+            }
 
             return "account-list";
         } catch (Exception ex) {
@@ -55,29 +69,22 @@ public class AccountController {
     }
 
     @PostMapping("/save")
-    public String addAccount(@ModelAttribute AccountRequest account, @RequestParam("file") MultipartFile file, BindingResult bindingResult, Model model, HttpSession session) {
-        try {
-            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-            if (userLogin == null) {
-                return "redirect:/login";
-            }
+    public String addAccount(@ModelAttribute AccountRequest account,
+                             @RequestParam(value = "file", required = false) MultipartFile file,
+                             HttpSession session) {
 
-            if (bindingResult.hasErrors()) {
-                return "account-update"; // Return to the form if there are validation errors
-            }
-
-            // Set the file into AccountRequest if needed
-            account.setFile(file);
-
-            ApiResponse apiResponse = accountService.addAccount(account, userLogin.getAccessToken());
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return "redirect:/account/list";
-            }
-            return "error"; // Return error view if adding account fails
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return "error";
+        AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+        if (userLogin == null) {
+            return "redirect:/login";
         }
+
+        account.setFile(file);
+        ApiResponse apiResponse = accountService.addAccount(account, userLogin.getAccessToken());
+        if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
+            return "redirect:/account/list?msg=account-add-success"; // Redirect with success message
+        }
+
+        return "error"; // Return error view if adding account fails
     }
 
     @GetMapping("/add")
@@ -95,11 +102,27 @@ public class AccountController {
                 return "redirect:/login";
             }
 
+            // Fetch the account details first
             ApiResponse<AccountResponse> apiResponse = accountService.getAccountById(accountId, userLogin.getAccessToken());
             if (apiResponse != null) {
-                model.addAttribute("account", apiResponse.getPayload());
-                model.addAttribute("isUpdate", true);
-                return "account-update"; // Shared view for both add and update
+                AccountResponse account = apiResponse.getPayload(); // Get the account from the response
+
+                if (account != null) {
+                    // Convert createdAt timestamp to LocalDateTime and format it
+                    Long createdAtTimestamp = account.getCreatedAt();
+                    LocalDateTime createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdAtTimestamp), ZoneId.systemDefault());
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    account.setCreatedAtDateTime(createdAt.format(formatter)); // Set formatted string
+
+                    // Convert updatedAt timestamp to LocalDateTime and format it
+                    Long updatedAtTimestamp = account.getUpdatedAt();
+                    LocalDateTime updatedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAtTimestamp), ZoneId.systemDefault());
+                    account.setUpdatedAtDateTime(updatedAt.format(formatter)); // Set formatted string
+
+                    model.addAttribute("account", account);
+                    model.addAttribute("isUpdate", true);
+                    return "account-update"; // Shared view for both add and update
+                }
             }
 
             return "error"; // Return error view if fetching account data fails
@@ -110,12 +133,7 @@ public class AccountController {
     }
 
     @PostMapping("/update/{accountId}")
-    public String updateAccount(@PathVariable Long accountId,
-                                @ModelAttribute AccountRequest account,
-                                @RequestParam("file") MultipartFile file,
-                                BindingResult bindingResult,
-                                Model model,
-                                HttpSession session) {
+    public String updateAccount(@PathVariable Long accountId, @ModelAttribute AccountRequest account, RedirectAttributes redirectAttributes, @RequestParam("file") MultipartFile file, BindingResult bindingResult, Model model, HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -135,7 +153,8 @@ public class AccountController {
 
             ApiResponse apiResponse = accountService.updateAccount(account, userLogin.getAccessToken());
             if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                return "redirect:/account/list";
+                redirectAttributes.addFlashAttribute("successMessage", "Account successfully updated!");
+                return "redirect:/account/list?msg=account-update-success";
             }
 
             return "error"; // Return error view if updating account fails
@@ -155,11 +174,26 @@ public class AccountController {
 
             ApiResponse<AccountResponse> apiResponse = accountService.getAccountById(accountId, userLogin.getAccessToken());
             if (apiResponse != null) {
-                model.addAttribute("account", apiResponse.getPayload());
+                AccountResponse account = apiResponse.getPayload();
+
+                if (account != null) {
+                    Long createdAtTimestamp = account.getCreatedAt();
+                    LocalDateTime createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdAtTimestamp), ZoneId.systemDefault());
+                    // Format LocalDateTime to String
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    account.setCreatedAtDateTime(createdAt.format(formatter)); // Set formatted string
+
+                    Long updatedAtTimestamp = account.getUpdatedAt();
+                    LocalDateTime updatedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAtTimestamp), ZoneId.systemDefault());
+                    // Format LocalDateTime to String
+                    account.setUpdatedAtDateTime(updatedAt.format(formatter)); // Set formatted string
+                }
+
+                model.addAttribute("account", account);
                 return "account-detail";
             }
 
-            return "error"; // Return error view if fetching account data fails
+            return "error";
         } catch (Exception ex) {
             ex.printStackTrace();
             return "error";

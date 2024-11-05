@@ -23,12 +23,20 @@ public class AppConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // Apply JwtAuthenticationFilter for all URLs except for login, error, and static resources
-        registry.addInterceptor(securityInterceptor).addPathPatterns("/**").excludePathPatterns("/login", "/error/**", "/webjars/**", "/css/**", "/js/**", "/img/**", "/fonts/**", "/favicon.ico", "/account/reset-password", "/reset-password/**", "/account/request-reset-password", "/request-reset-password/**", "/chapter/update", "/chapter/save", "/chapter/**", "/chapter/delete", "/chapter/create");
+        registry.addInterceptor(securityInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/login", "/error/**", "/webjars/**", "/css/**", "/js/**", "/img/**", "/fonts/**", "/favicon.ico",
+                        "/account/reset-password", "/reset-password/**", "/account/request-reset-password",
+                        "/request-reset-password/**", "/chapter/update", "/chapter/save", "/chapter/**",
+                        "/chapter/delete", "/chapter/create");
     }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Registering resource handlers for static files
         registry.addResourceHandler("/favicon.ico").addResourceLocations("classpath:/static/");
-        registry.addResourceHandler("/**").addResourceLocations("classpath:/static/", "classpath:/resources/", "classpath:/static/img/, classpath:/static/css/, classpath:/static/js/");
+        registry.addResourceHandler("/**")
+                .addResourceLocations("classpath:/static/")  // Base location for all static files
+                .addResourceLocations("classpath:/resources/"); // Additional location if needed
     }
 }
