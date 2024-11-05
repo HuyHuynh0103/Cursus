@@ -78,10 +78,10 @@ public class CategoryController {
     @PutMapping("/id/{categoryId}")
     public ResponseEntity<ApiResponse> updateCategory(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
 
-        Category updatedCategory = categoryService.getCategoryById(id);
+
         categoryRequest.setCategoryId(id);
 
-        categoryService.saveOrUpdate(categoryRequest);
+        Category updatedCategory = categoryService.saveOrUpdate(categoryRequest);
 
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.ok("ok", categoryMapper.toCategoryRequest(updatedCategory));

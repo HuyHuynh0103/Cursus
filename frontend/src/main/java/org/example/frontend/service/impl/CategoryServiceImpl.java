@@ -3,6 +3,7 @@ package org.example.frontend.service.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.frontend.model.request.CategoryRequest;
 
+import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.ApiResponse;
 import org.example.frontend.model.response.CategoryResponse;
 
@@ -128,6 +129,11 @@ public class CategoryServiceImpl implements CategoryService {
         }
     }
 
+    @Override
+    public ApiResponse getAllByCourse(CourseRequest courseRequest, String accessToken) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(API_URL_CATEGORY + "/all");
+        return null;
+    }
 
 
     private HttpHeaders createAuthHeaders(String accessToken) {
