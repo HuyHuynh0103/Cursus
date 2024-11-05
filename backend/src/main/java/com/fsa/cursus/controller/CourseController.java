@@ -2,6 +2,7 @@ package com.fsa.cursus.controller;
 
 
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Category;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.mapper.CourseMapper;
 import com.fsa.cursus.model.request.CourseRequest;
@@ -20,6 +21,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -106,7 +109,7 @@ public class CourseController {
     public  ResponseEntity<ApiResponse> getByCourseId(@PathVariable Long courseId) {
 
         Course course = courseService.getCourseById(courseId);
-
+        Set<Category> categorySet = course.getCategorySet();
         ApiResponse response = new ApiResponse();
         if (course != null) {
             response.ok("OK", courseMapper.toCourse(course));

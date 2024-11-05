@@ -50,4 +50,9 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryRepository.findAll();
     }
 
+    @Override
+    public List<Category> getCategoriesByCourse(Long courseId) {
+        return null;
+    }
+
 }
