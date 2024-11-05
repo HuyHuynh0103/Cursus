@@ -38,45 +38,28 @@ public class ChapterServiceImpl implements ChapterService {
         return chapterRepository.findById(chapterId).orElse(null);
     }
 
+
     @Override
     public Chapter saveChapter(ChapterRequest request) {
         Chapter chapter = new Chapter();
+        // Gán ID lại nếu không sẽ là null => thêm mới
+        chapter.setChapterId(request.getChapterId());
+
         chapter.setTitle(request.getTitle());
         chapter.setDescription(request.getDescription());
+
         chapter.setCourse(courseRepository.findById(request.getCourseId())
                 .orElseThrow(() -> new DataNotFoundException("Course not found")));
 
         return chapterRepository.save(chapter);
     }
 
-    @Override
-    public boolean deleteChapterById(Long chapterId){
-        Chapter chapter = chapterRepository.findById(chapterId).orElse(null);
-        if(chapter != null){
-            chapterRepository.delete(chapter);
-            return true;
-        }
-        return false;
-    }
 
     @Override
     public Page<Chapter> getAllChaptersByCourseId(Long courseId, Pageable pageable) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new DataNotFoundException("CourseId " + courseId + " Not Found"));
         return chapterRepository.findByCourse_CourseId(courseId, pageable);
-    }
-
-    @Override
-    public Chapter updateChapter(Long chapterId, ChapterRequest request) {
-        Chapter chapter = chapterRepository.findById(chapterId)
-                .orElseThrow(() -> new DataNotFoundException("Chapter with ID " + chapterId + " not found"));
-
-        // Update the chapter fields from the request
-        chapter.setTitle(request.getTitle());
-        chapter.setDescription(request.getDescription());
-        // Add other fields you want to update if needed
-
-        return chapterRepository.save(chapter);
     }
 
 
@@ -92,4 +75,29 @@ public class ChapterServiceImpl implements ChapterService {
     }
 
 
+    @Override
+    public Chapter updateChapter(Long chapterId, ChapterRequest request) {
+        Chapter chapter = chapterRepository.findById(chapterId)
+                .orElseThrow(() -> new DataNotFoundException("Chapter with ID " + chapterId + " not found"));
+
+
+        // Update the chapter fields from the request
+        chapter.setTitle(request.getTitle());
+        chapter.setDescription(request.getDescription());
+
+
+        return chapterRepository.save(chapter);
+    }
+
+
+
+    @Override
+    public boolean deleteChapterById(Long chapterId) {
+        Chapter chapter = chapterRepository.findById(chapterId).orElse(null);
+        if (chapter != null) {
+            chapterRepository.delete(chapter);
+            return true;
+        }
+        return false;
+    }
 }

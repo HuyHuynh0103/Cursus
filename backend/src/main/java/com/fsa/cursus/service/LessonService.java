@@ -15,5 +15,7 @@ public interface LessonService {
     Lesson saveLesson(LessonRequest request);
     boolean deleteLessonById(Long lessonId);
     Lesson createLessonByChapterId(Long chapterId, LessonRequest request);
+    Lesson updateLesson(Long lessonId, LessonRequest request);
+    Page<Lesson> getAllLessonsByChapterId(Long chapterId, Pageable pageable);
 
 }

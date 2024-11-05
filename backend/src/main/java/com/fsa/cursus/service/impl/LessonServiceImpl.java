@@ -22,9 +22,6 @@ public class LessonServiceImpl implements LessonService {
     private LessonRepository lessonRepository;
 
     @Autowired
-    private ChapterService chapterService;
-
-    @Autowired
     private ChapterRepository chapterRepository;
 
     @Override
@@ -42,35 +39,70 @@ public class LessonServiceImpl implements LessonService {
         return lessonRepository.findById(lessonId).orElse(null);
     }
 
-    @Override
-    public Lesson saveLesson(LessonRequest request){
-        Lesson lesson = new Lesson();
-        // nếu chưa có lesson thì tạo mới
-        if (request.getLessonId() != null && request.getLessonId() > 0) {
-            lesson = getLessonById(request.getLessonId());
-//            if (lesson == null) {
-//                throw new DataNotFoundException("LessonId Not Found");
-//            }
-        };
 
-        // gán vào lesson: chuyen Request > Entity
+    @Override
+    public Lesson saveLesson(LessonRequest request) {
+        Lesson lesson = new Lesson();
+
+        // Gán ID lại nếu không sẽ là null => thêm mới
+        lesson.setLessonId(request.getLessonId());
+
         lesson.setTitle(request.getTitle());
         lesson.setContent(request.getContent());
         lesson.setVideo(request.getVideo());
         lesson.setDuration(request.getDuration());
         lesson.setStatus(request.isStatus());
 
-        // lấy theo chapterId
-        // bắt exception
-        Chapter chapter = chapterService.getChapterById(request.getChapterId());
-        if (chapter == null) {
-            throw new DataNotFoundException("ChapterId Not Found");
-        }
+        lesson.setChapter(chapterRepository.findById(request.getChapterId())
+                .orElseThrow(() -> new DataNotFoundException("ChapterId Not Found")));
 
-        lesson.setChapter(chapter);
-        // lưu lesson
         return lessonRepository.save(lesson);
     }
+
+
+    @Override
+    public Page<Lesson> getAllLessonsByChapterId(Long chapterId, Pageable pageable) {
+        Chapter chapter = chapterRepository.findById(chapterId)
+                .orElseThrow(() -> new DataNotFoundException("Chapter ID Not Found"));
+
+        return lessonRepository.findByChapter_ChapterId(chapterId, pageable);
+    }
+
+
+    @Override
+    public Lesson createLessonByChapterId(Long chapterId, LessonRequest request) {
+
+        Chapter chapter = chapterRepository.findById(chapterId).orElseThrow(() -> new DataNotFoundException("ChapterId Not Found"));
+
+        Lesson lesson = new Lesson();
+        lesson.setTitle(request.getTitle());
+        lesson.setContent(request.getContent());
+        lesson.setVideo(request.getVideo());
+        lesson.setDuration(request.getDuration());
+        lesson.setStatus(request.isStatus());
+        lesson.setChapter(chapter);
+
+        return lessonRepository.save(lesson);
+    }
+
+
+
+
+    @Override
+    public Lesson updateLesson(Long lessonId, LessonRequest request) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new DataNotFoundException("Lesson with ID " + lessonId + " not found"));
+
+
+        lesson.setTitle(request.getTitle());
+        lesson.setContent(request.getContent());
+        lesson.setVideo(request.getVideo());
+        lesson.setDuration(request.getDuration());
+        lesson.setStatus(request.isStatus());
+
+        return lessonRepository.save(lesson);
+    }
+
 
     @Override
     public boolean deleteLessonById(Long lessonId){
@@ -80,15 +112,5 @@ public class LessonServiceImpl implements LessonService {
             return true;
         }
         return false;
-    }
-
-    @Override
-    public Lesson createLessonByChapterId(Long chapterId, LessonRequest request) {
-        Chapter chapter = chapterRepository.findById(chapterId).orElseThrow(() -> new DataNotFoundException("ChapterId Not Found"));
-        Lesson lesson = new Lesson();
-        lesson.setTitle(request.getTitle());
-        lesson.setChapter(chapter);
-
-        return lessonRepository.save(lesson);
     }
 }

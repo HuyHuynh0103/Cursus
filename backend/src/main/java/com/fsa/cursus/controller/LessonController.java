@@ -2,8 +2,11 @@ package com.fsa.cursus.controller;
 
 
 
+import com.fsa.cursus.exception.DataNotFoundException;
+import com.fsa.cursus.model.entity.Chapter;
 import com.fsa.cursus.model.entity.Lesson;
 import com.fsa.cursus.model.mapper.LessonMapper;
+import com.fsa.cursus.model.request.ChapterRequest;
 import com.fsa.cursus.model.request.LessonRequest;
 import com.fsa.cursus.model.response.ApiResponse;
 import com.fsa.cursus.service.LessonService;
@@ -14,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,62 +33,96 @@ public class LessonController {
     @Autowired
     private LessonMapper lessonMapper;
 
-    // Lấy tất cả danh sách theo paging
-    @GetMapping
-    public ResponseEntity<ApiResponse> getAll(@RequestParam(defaultValue = "1") Integer currentPage,
-                                              @RequestParam(defaultValue = "10") Integer size){
-        Pageable pageable = PageRequest.of(currentPage -1, size);
-        Page<Lesson> lessonPage = lessonService.getAllLessons(pageable);
+    // Get lessons by chapter ID with pagination
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @GetMapping("/chapter")
+    public ResponseEntity<ApiResponse> getAllLessonsByChapterId(
+            @RequestParam (required = true) Long chapterId,
+            @RequestParam(defaultValue = "1") int currentPage,
+            @RequestParam(defaultValue = "10") int size) {
+        Pageable pageable = PageRequest.of(currentPage - 1, size);
+        Page<Lesson> lessonPage = lessonService.getAllLessonsByChapterId(chapterId, pageable);
 
-        //Tạo đối tượng ApiRespone để trả v kết quả
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.ok(lessonMapper.convertToDTO(lessonPage.getContent()));
         apiResponse.setPaginationMetadata(lessonPage.getTotalElements(), lessonPage.getTotalPages(), currentPage, size);
-        // Trả về phản hồi với trạng thái HTTP OK (200)
+
         return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
     // Lấy thông tin theo lessonID
-    @GetMapping(value = "/{lessonId}")
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @GetMapping(value = "/detail/{lessonId}")
     public ResponseEntity<ApiResponse> getLessonById(@PathVariable Long lessonId){
+
         Lesson lesson = lessonService.getLessonById(lessonId);
 
-        if(lesson == null) {
-            // trả về 404
-            return new ResponseEntity<>(null, HttpStatus.NOT_FOUND);
-        }
-        // trả về 200
         ApiResponse apiResponse = new ApiResponse();
-        apiResponse.ok(lessonMapper.convertToDTO(lesson));
-        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+        if (lesson != null){
+            apiResponse.ok("OK", lessonMapper.convertToDTO(lesson));
+        } else {
+            apiResponse.ok("Lesson cannot be found", HttpStatus.NOT_FOUND);
+        }
+
+        return ResponseEntity.ok(apiResponse);
     }
 
-    // Tạo mới thông tin Lesson
-    @PostMapping
-    public ResponseEntity<ApiResponse> createAndUpdateLesson(@Valid @RequestBody LessonRequest request,
-                                     BindingResult bindingResult){
-        // Nếu có lỗi
-        if (bindingResult.hasErrors()){
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.setMessage("Lỗi nhập liệu");
+    // Tạo mới thông tin lesson
+    // Create a new lesson
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @PostMapping("/create")
+    public ResponseEntity<ApiResponse> createLesson(
+            @Valid @RequestBody LessonRequest request,
+            BindingResult bindingResult) {
+
+        ApiResponse apiResponse = new ApiResponse();
+        // Tạo mới thông tin Lesson
+        if (bindingResult.hasErrors()) {
+            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
             return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
-        // Dùng service để lưu Lesson mới vào csdl
-        Lesson result = lessonService.saveLesson(request);
-        // Trả về Lesson mới tạo với trạng thái 200
-        ApiResponse apiResponse = new ApiResponse();
-        apiResponse.ok(lessonMapper.convertToDTO(result));
-        return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+
+        try {
+            // Save the chapter
+            Lesson result = lessonService.saveLesson(request);
+            apiResponse.ok(lessonMapper.convertToDTO(result));
+            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
+        } catch (DataNotFoundException e) {
+            apiResponse.setMessage("Course not found: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            apiResponse.setMessage("Failed to save chapter: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
+
     // Cập nhật thông tin của lesson
-    @PutMapping
-    public ResponseEntity<ApiResponse> updateLesson(@RequestBody LessonRequest lesson, @PathVariable Long lessonId, BindingResult bindingResult){
-        // gọi lại phương thức create trên
-        return createAndUpdateLesson(lesson, bindingResult);
+    @PutMapping("/{lessonId}")
+    public ResponseEntity<ApiResponse> updateLesson(
+            @PathVariable Long lessonId,
+            @Valid @RequestBody LessonRequest request,
+            BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage("Validation Error");
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+        }
+        try{
+            Lesson updatedLesson = lessonService.updateLesson(lessonId, request);
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.ok(lessonMapper.convertToDTO(updatedLesson));
+            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+
+        } catch (DataNotFoundException e) {
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage(e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+        }
     }
 
     // Create a new lesson by chapter ID
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping("/chapter/{chapterId}")
     public ResponseEntity<ApiResponse> createLessonByChapterId(@PathVariable Long chapterId,
                                                                @Valid @RequestBody LessonRequest request,
@@ -101,16 +139,31 @@ public class LessonController {
         return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
     }
 
-    @DeleteMapping(value = "/{lessonId}")
-    public ResponseEntity<ApiResponse> deleteLesson(@PathVariable Long lessonId){
-        boolean temp = lessonService.deleteLessonById(lessonId);
-        ApiResponse apiResponse = new ApiResponse();
-        if (temp) {
-            apiResponse.setMessage("Delete sucess");
-            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @PostMapping("/save")
+    public ResponseEntity<ApiResponse> saveLesson(
+            @Valid @RequestBody LessonRequest request,
+            BindingResult bindingResult) {
 
+        ApiResponse apiResponse = new ApiResponse();
+
+        if (bindingResult.hasErrors()) {
+            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
-            apiResponse.setMessage("Delete fail");
-        return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+
+        try {
+            // Save the lesson
+            Lesson result = lessonService.saveLesson(request);
+            apiResponse.ok(lessonMapper.convertToDTO(result));
+            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
+        } catch (DataNotFoundException e) {
+            apiResponse.setMessage("Chapter not found: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            apiResponse.setMessage("Failed to save lesson: " + e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }
+
