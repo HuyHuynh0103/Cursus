@@ -46,7 +46,6 @@
                   <th style="width: 150px;">#ID</th>
                   <th>Course Name</th>
                   <th>Course Price</th>
-                  <th>Summary</th>
                   <th>Image</th>
                   <th>Course Length</th>
                   <th style="width: 150px;">Actions</th>
@@ -57,8 +56,10 @@
                   <td class="text-center" th:text="${course.courseId}"></td>
                   <td th:text="${course.name}"></td>
                   <td th:text="${course.price}"></td>
-                  <td th:text="${course.summary}"></td>
-                  <td th:text="${course.image}"></td>
+                  <td>
+                    <img th:src="${course.image != null ? course.image : '/img/no-img-available.jpg'}"
+                         alt="This course image have not been set yet." width="100" height="100">
+                  </td>
                   <td th:text="${course.totalDuration}"></td>
 
                   <td class="d-flex">
