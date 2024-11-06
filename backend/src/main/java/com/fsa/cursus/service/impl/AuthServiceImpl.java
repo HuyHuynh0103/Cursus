@@ -44,6 +44,8 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(request.getEmail());
         user.setRole(request.getRole().toUpperCase());
         user.setStatus(true);
+        user.setCreatedAt(System.currentTimeMillis());
+        user.setUpdatedAt(System.currentTimeMillis());
 
         // Save
         userService.saveOrUpdate(user);
