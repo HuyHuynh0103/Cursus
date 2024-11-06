@@ -83,9 +83,44 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public ApiResponse updateCourse(CourseRequest courseRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<CourseRequest> entity = new HttpEntity<>(courseRequest, headers);
+
+
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        // Add file part if present
+        if (courseRequest.getFile() != null && !courseRequest.getFile().isEmpty()) {
+            // Create a temporary file
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), courseRequest.getFile().getOriginalFilename());
+            try {
+                // Transfer the file content to the temporary file
+                courseRequest.getFile().transferTo(tempFile);
+                body.add("file", new FileSystemResource(tempFile));
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        // Add JSON part for account
+        ObjectMapper objectMapper = new ObjectMapper();
+        String courseJson;
+        try {
+            courseJson = objectMapper.writeValueAsString(courseRequest);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+        // Create HttpEntity for the account JSON part
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> courseEntity = new HttpEntity<>(courseJson, jsonHeaders);
+
+        // Add account JSON part
+        body.add("course", courseEntity);
+
+
+        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
 
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE + "/id/" + courseRequest.getCourseId(), HttpMethod.PUT, entity, ApiResponse.class);
