@@ -1,1 +1,5 @@
-
+/* Red border for invalid input */
+.is-invalid {
+    border-color: #dc3545;
+    box-shadow: 0 0 5px rgba(220, 53, 69, 0.25);
+}

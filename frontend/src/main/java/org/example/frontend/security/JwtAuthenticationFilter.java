@@ -1,5 +1,6 @@
 package org.example.frontend.security;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -35,7 +36,16 @@ public class JwtAuthenticationFilter implements HandlerInterceptor {
 
         // Get token and validate it
         String token = userLogin.getAccessToken();
-        if (token == null || !jwtUtil.isTokenValid(token, userLogin.getUsername())) {
+        try {
+            if (token == null || !jwtUtil.isTokenValid(token, userLogin.getUsername())) {
+                throw new Exception("Invalid or missing token.");
+            }
+        } catch (ExpiredJwtException ex) {
+            // Handle expired token specifically
+            session.invalidate();  // Clear the session if token is expired
+            response.sendRedirect("/login?expired=true"); // Optional: Add a query parameter to indicate the expiration reason
+            return false;
+        } catch (Exception ex) {
             response.sendRedirect("/login");
             return false;
         }
