@@ -1,7 +1,6 @@
 package org.example.frontend.controller;
 
 
-import com.fsa.cursus.model.entity.Category;
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.*;

@@ -30,11 +30,7 @@ public class AccountController {
     private AccountService accountService;
 
     @GetMapping("/list")
-    public String getAllAccounts(Model model,
-                                 @RequestParam(required = false, defaultValue = "1") Integer currentPage,
-                                 @RequestParam(required = false, defaultValue = "5") Integer size,
-                                 HttpSession session,
-                                 @RequestParam(required = false) String msg) {
+    public String getAllAccounts(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage, @RequestParam(required = false, defaultValue = "5") Integer size, HttpSession session, @RequestParam(required = false) String msg) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -69,9 +65,11 @@ public class AccountController {
     }
 
     @PostMapping("/save")
-    public String addAccount(@ModelAttribute AccountRequest account,
-                             @RequestParam(value = "file", required = false) MultipartFile file,
-                             HttpSession session) {
+    public String addAccount(
+            @ModelAttribute AccountRequest account,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            HttpSession session,
+            Model model) {
 
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
         if (userLogin == null) {
@@ -80,11 +78,25 @@ public class AccountController {
 
         account.setFile(file);
         ApiResponse apiResponse = accountService.addAccount(account, userLogin.getAccessToken());
-        if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-            return "redirect:/account/list?msg=account-add-success"; // Redirect with success message
-        }
 
-        return "error"; // Return error view if adding account fails
+        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getStatusCode() == 200) {
+            return "redirect:/account/list?msg=account-add-success";
+        } else if (apiResponse != null) {
+            // Handle multiple field errors
+            Map<String, String> errors = apiResponse.getMetadata();
+            if (errors != null) {
+                model.addAttribute("usernameError", errors.get("username"));
+                model.addAttribute("emailError", errors.get("email"));
+            }
+
+            model.addAttribute("account", account);
+            model.addAttribute("isUpdate", false);
+            return "account-update";
+        } else {
+            model.addAttribute("account", account);
+            model.addAttribute("isUpdate", false);
+            return "account-update";
+        }
     }
 
     @GetMapping("/add")
@@ -133,34 +145,46 @@ public class AccountController {
     }
 
     @PostMapping("/update/{accountId}")
-    public String updateAccount(@PathVariable Long accountId, @ModelAttribute AccountRequest account, RedirectAttributes redirectAttributes, @RequestParam("file") MultipartFile file, BindingResult bindingResult, Model model, HttpSession session) {
-        try {
-            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-            if (userLogin == null) {
-                return "redirect:/login";
+    public String updateAccount(
+            @PathVariable Long accountId,
+            @ModelAttribute AccountRequest account,
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            Model model,
+            HttpSession session) {
+
+        AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+        if (userLogin == null) {
+            return "redirect:/login";
+        }
+
+        account.setAccountId(accountId);
+        if (file != null && !file.isEmpty()) {
+            account.setFile(file); // Set the file for uploading
+        }
+
+        ApiResponse apiResponse = accountService.updateAccount(account, userLogin.getAccessToken());
+
+        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus())) {
+            return "redirect:/account/list?msg=account-update-success";
+        } else if (apiResponse != null) {
+            // Extract and display specific error messages
+            Map<String, Object> metadata = apiResponse.getMetadata();
+            String errorField = metadata != null ? (String) metadata.get("field") : null;
+            String errorMessage = apiResponse.getMessage();
+
+            if ("username".equals(errorField)) {
+                model.addAttribute("usernameError", errorMessage);
+            } else if ("email".equals(errorField)) {
+                model.addAttribute("emailError", errorMessage);
             }
 
-            if (bindingResult.hasErrors()) {
-                return "account-update"; // Return to the form if there are validation errors
-            }
-
-            account.setAccountId(accountId);
-
-            // Check if a new file is provided; if so, set it in the AccountRequest
-            if (file != null && !file.isEmpty()) {
-                account.setFile(file); // Set the file for uploading
-            }
-
-            ApiResponse apiResponse = accountService.updateAccount(account, userLogin.getAccessToken());
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
-                redirectAttributes.addFlashAttribute("successMessage", "Account successfully updated!");
-                return "redirect:/account/list?msg=account-update-success";
-            }
-
-            return "error"; // Return error view if updating account fails
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return "error";
+            model.addAttribute("account", account);
+            model.addAttribute("isUpdate", true);
+            return "account-update";
+        } else {
+            model.addAttribute("account", account);
+            model.addAttribute("isUpdate", true);
+            return "account-update";
         }
     }
 
