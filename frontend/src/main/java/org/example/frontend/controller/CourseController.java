@@ -1,7 +1,7 @@
 package org.example.frontend.controller;
 
 
-import com.fsa.cursus.model.entity.Category;
+//import com.fsa.cursus.model.entity.Category;
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.*;
@@ -94,6 +94,9 @@ public class CourseController {
         if (categoryResponse != null) {
             categories = categoryResponse.getPayload();
         }
+        Set<Long> selectedCategoryIdSet = new HashSet<>();
+        selectedCategoryIdSet.add(0L);
+        model.addAttribute("selectedCategoryIdSet", selectedCategoryIdSet);
         model.addAttribute("course",courseResponse);
         model.addAttribute("isUpdate", false);
         model.addAttribute("categories", categories);
