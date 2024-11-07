@@ -13,6 +13,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Controller
@@ -70,7 +74,24 @@ public class CourseController {
 
             ApiResponse<CourseResponse> apiResponse = courseService.getCourseById(id, userLogin.getAccessToken());
             if (apiResponse != null) {
-                model.addAttribute("course", apiResponse.getPayload());
+                CourseResponse courseResponse = apiResponse.getPayload();
+                if (courseResponse != null) {
+
+                    Long createdAtTimestamp = courseResponse.getCreatedAt();
+                    LocalDateTime createAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdAtTimestamp), ZoneId.systemDefault());
+                    // Format LocalDateTime to String
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    courseResponse.setCreatedAtDateTime(createAt.format(formatter)); // Set formatted string
+
+                    Long updatedAtTimestamp = courseResponse.getUpdatedAt();
+                    LocalDateTime updateAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAtTimestamp), ZoneId.systemDefault());
+                    // Format LocalDateTime to String
+                    courseResponse.setUpdatedAtDateTime(updateAt.format(formatter)); // Set formatted string
+                }
+
+
+
+                model.addAttribute("course", courseResponse);
                 return "course-detail";
             }
 

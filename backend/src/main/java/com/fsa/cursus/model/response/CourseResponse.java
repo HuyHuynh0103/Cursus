@@ -22,4 +22,7 @@ public class CourseResponse {
     // Tài Khoản
     private AccountResponse account;
     private Set<CategoryResponse> categories;
+
+    private long createdAt;
+    private long updatedAt;
 }

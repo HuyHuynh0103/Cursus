@@ -25,6 +25,8 @@ public class CourseMapper {
         courseResponse.setPrice(course.getPrice());
         courseResponse.setTotalDuration(course.getTotalDuration());
         courseResponse.setSummary(course.getSummary());
+        courseResponse.setCreatedAt(course.getCreatedAt());
+        courseResponse.setUpdatedAt(course.getUpdatedAt());
 
         Account account = course.getAccount();
         if (account != null) {

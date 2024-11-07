@@ -57,6 +57,14 @@
                   <td th:text="${course.summary}"></td>
                 </tr>
                 <tr>
+                  <th>Create date</th>
+                  <td th:text="${course.createdAtDateTime}"></td>
+                </tr>
+                <tr>
+                  <th>Recently update date</th>
+                  <td th:text="${course.updatedAtDateTime}"></td>
+                </tr>
+                <tr>
                   <th>Image</th>
                   <td>
                     <img th:src="${course.image != null ? course.image : '/img/no-img-available.jpg'}"
