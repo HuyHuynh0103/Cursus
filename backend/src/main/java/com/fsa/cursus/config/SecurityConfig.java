@@ -32,13 +32,17 @@ public class SecurityConfig {
     "/api/public",
     "/api/accounts",
     "/api/auth/**",
-    "/api/courses",
-    "/api/courses/id/*",
-    "/api/courses/all",
+
+    // coursesURL
+    "/api/courses", "/api/courses/id/*", "/api/courses/all", "/api/courses/detail/**",
+
+    // accountURL
+    "/api/accounts/id/**",
+
     "/api/chapters/**",
     "/api/accounts/request-reset-password/**",
     "/api/accounts/reset-password/**",
-    "/api/courses/detail/**"
+
   };
 
   public SecurityConfig(JwtAuthenticationFilter jwtAuthFilter, UserDetailsService userDetailsService) {
