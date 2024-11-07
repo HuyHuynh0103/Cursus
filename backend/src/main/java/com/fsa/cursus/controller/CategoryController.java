@@ -9,6 +9,9 @@ import com.fsa.cursus.model.request.CategoryRequest;
 import com.fsa.cursus.model.response.ApiResponse;
 import com.fsa.cursus.security.CustomUserDetails;
 import com.fsa.cursus.service.CategoryService;
+import com.fsa.cursus.util.ValidatorUtil;
+import com.fsa.cursus.validator.CategoryNameValidator;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +23,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -31,6 +35,10 @@ public class CategoryController {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+
+    @Autowired
+    private CategoryNameValidator categoryNameValidator;
 
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAll() {
@@ -62,32 +70,53 @@ public class CategoryController {
     }
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponse> saveOrUpdate(@RequestBody CategoryRequest categoryRequest,
-                                                    BindingResult bindingResult) {
+    public ResponseEntity<ApiResponse> saveOrUpdate(@Valid  @RequestBody CategoryRequest categoryRequest,
+             BindingResult bindingResult) {
 
+            ApiResponse apiResponse = new ApiResponse();
 
+        categoryNameValidator.validate(categoryRequest , bindingResult);
+
+        if (bindingResult.hasErrors()){
+            HashMap<String, String> error = ValidatorUtil.toErrors(bindingResult.getFieldErrors());
+            apiResponse.error("Loi them du lieu", error);
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+
+        }
         Category category = categoryService.saveOrUpdate(categoryRequest);
-
-        ApiResponse apiResponse = new ApiResponse();
-
         apiResponse.ok("ok", categoryMapper.toCategoryRequest(category));
-
         return ResponseEntity.ok(apiResponse);
     }
 
     @PutMapping("/id/{categoryId}")
-    public ResponseEntity<ApiResponse> updateCategory(@PathVariable("categoryId") Long id, @RequestBody CategoryRequest categoryRequest) {
-
-
-        categoryRequest.setCategoryId(id);
-
-        Category updatedCategory = categoryService.saveOrUpdate(categoryRequest);
+    public ResponseEntity<ApiResponse> updateCategory(@PathVariable("categoryId") Long id,
+                                                      @Valid @RequestBody CategoryRequest categoryRequest,
+                                                      BindingResult bindingResult) {
 
         ApiResponse apiResponse = new ApiResponse();
-        apiResponse.ok("ok", categoryMapper.toCategoryRequest(updatedCategory));
+
+        categoryNameValidator.validate(categoryRequest ,bindingResult);
+
+        if (bindingResult.hasErrors()) {
+            HashMap<String, String> errors = ValidatorUtil.toErrors(bindingResult.getFieldErrors());
+            apiResponse.error("Validation errors", errors);
+            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+        }
+
+        // Kiểm tra nếu Category có tồn tại trước khi cập nhật
+//        if (!categoryService.getCategoryById(id)) {
+//            apiResponse.error("Category not found", null);
+//            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+//        }
+
+        categoryRequest.setCategoryId(id);
+        Category updatedCategory = categoryService.saveOrUpdate(categoryRequest);
+
+        apiResponse.ok("Category updated successfully", categoryMapper.toCategoryRequest(updatedCategory));
 
         return ResponseEntity.ok(apiResponse);
     }
+
 
     @DeleteMapping("/id/{id}")
     public ResponseEntity<ApiResponse> deleteCategory(@PathVariable Long id, CategoryRequest categoryRequest) {

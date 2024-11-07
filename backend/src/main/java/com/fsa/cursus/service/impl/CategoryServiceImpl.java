@@ -20,6 +20,11 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public Category saveOrUpdate(CategoryRequest categoryRequest) {
+//        if (categoryRepository.existsByCategoryName(categoryRequest.getCategoryName())) {
+//            throw new IllegalArgumentException("Category name must be unique");
+//        }
+
+
         Category category = null;
 
         if (categoryRequest.getCategoryId() == 0) {
