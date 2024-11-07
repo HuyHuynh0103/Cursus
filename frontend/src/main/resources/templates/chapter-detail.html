@@ -53,6 +53,12 @@
                   <td th:text="${chapter.description}"></td>
                 </tr>
                 <tr>
+                  <th>Status</th>
+                  <td th:switch="${chapter.status}">
+                    <span th:case="true" class="badge bg-success">Active</span>
+                    <span th:case="false" class="badge bg-danger">Inactive</span>
+                  </td>
+                <tr>
                   <th>Course ID</th>
                   <td th:text="${chapter.courseId}"></td>
                 </tr>

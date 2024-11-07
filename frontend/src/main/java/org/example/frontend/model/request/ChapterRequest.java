@@ -22,6 +22,9 @@ public class ChapterRequest {
     @NotBlank(message = "Content is required")
     private String content;
 
+    @NotBlank(message = "Status is required")
+    private boolean status;
+
 //    private List<LessonRequest> lessons = new ArrayList<>();
 
 }

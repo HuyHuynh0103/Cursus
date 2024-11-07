@@ -22,4 +22,7 @@ public class CourseRequest implements Serializable {
 
     private Long teacherId;
     private Set<Long> categoryIds;
+
+    private long createAt;
+    private long updateAt;
 }

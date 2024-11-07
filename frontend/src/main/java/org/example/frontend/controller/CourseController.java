@@ -1,7 +1,6 @@
 package org.example.frontend.controller;
 
 
-//import com.fsa.cursus.model.entity.Category;
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.*;
@@ -12,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 
@@ -33,6 +33,7 @@ public class CourseController {
             if (userLogin == null) {
                 return "redirect:/login";
             }
+
             ApiResponse<List<CourseResponse>> apiResponse = courseService.getAllCoursesByAccount(currentPage, pageSize, userLogin.getAccessToken());
 
             System.out.println(apiResponse);
@@ -142,7 +143,10 @@ public class CourseController {
 
 
     @PostMapping("/save")
-    public String addCourse(@ModelAttribute("course") CourseRequest course, BindingResult bindingResult, Model model, HttpSession session) {
+    public String addCourse(@ModelAttribute("course") CourseRequest course,
+                            BindingResult bindingResult,
+                            Model model, HttpSession session,
+                            @RequestParam(value = "file", required = false) MultipartFile file) {
         try
         {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -150,10 +154,7 @@ public class CourseController {
                 return "redirect:/login";
             }
 
-            if (bindingResult.hasErrors()) {
-                return "account-update"; // Return to the form if there are validation errors
-            }
-
+            course.setFile(file);
             ApiResponse apiResponse = courseService.addCourse(course, userLogin.getAccessToken());
             if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
             {

@@ -8,6 +8,7 @@ import org.example.frontend.model.response.AuthResponse;
 import org.example.frontend.model.response.ChapterResponse;
 import org.example.frontend.model.response.CourseResponse;
 import org.example.frontend.service.ChapterService;
+import org.example.frontend.service.CourseService;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -26,6 +27,9 @@ public class ChapterController {
     @Autowired
     private ChapterService chapterService;
 
+    @Autowired
+    private CourseService courseService;
+
     @GetMapping(value = "/list")
     public String getAllChapters(
             Model model,
@@ -37,6 +41,11 @@ public class ChapterController {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
                 return "redirect:/login";
+            }
+
+            ApiResponse<CourseResponse> courseResponse = courseService.fetchCourseDetails(courseId, userLogin.getAccessToken());
+            if (courseResponse != null && courseResponse.getPayload() != null) {
+                model.addAttribute("course", courseResponse.getPayload());
             }
 
             // Call service to get chapters by courseId

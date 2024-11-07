@@ -14,7 +14,7 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1>Lesson List</h1>
+          <h1>Lesson List Of "<span th:text="${chapter.title}"></span>" </h1>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
@@ -51,7 +51,7 @@
                 <tbody>
                 <tr th:each="lesson : ${lessonList}">
                   <td class="text-center" th:text="${lesson.lessonId}"></td>
-                  <td class="text-center" th:text="${lesson.title}"></td>
+                  <td th:text="${lesson.title}"></td>
                   <td class="text-center" th:text="${lesson.duration}"></td>
                   <td class="text-center" th:switch="${lesson.status}">
                     <span th:case="true" class="badge bg-success">Active</span>

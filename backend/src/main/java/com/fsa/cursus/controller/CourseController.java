@@ -9,6 +9,7 @@ import com.fsa.cursus.model.request.CourseRequest;
 import com.fsa.cursus.model.response.ApiResponse;
 import com.fsa.cursus.security.CustomUserDetails;
 import com.fsa.cursus.service.CourseService;
+import com.fsa.cursus.service.FileService;
 import jakarta.validation.Valid;
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
@@ -34,7 +36,8 @@ public class CourseController {
     @Autowired
     CourseMapper courseMapper;
 
-
+    @Autowired
+    FileService fileService;
 //     Get course by Account
 //    If admin => get all course, else get courses by instructor
 //    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
@@ -89,14 +92,22 @@ public class CourseController {
 //    save course
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponse> saveCourse(@RequestBody CourseRequest courseRequest, Authentication authentication,
-                                                  BindingResult bindingResult) {
+    public ResponseEntity<ApiResponse> saveCourse(@RequestPart("course") CourseRequest courseRequest,
+                                                  Authentication authentication,
+                                                  BindingResult bindingResult,
+                                                  @RequestPart(value = "file", required = false) MultipartFile file) {
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
         Account account = customUserDetails.getAccount();
 
         // set Id of Instructor for newly create course
         courseRequest.setTeacherId(account.getAccountId());
-
+        if (file != null) {
+            String fileUrl = fileService.uploadFile(file);
+            courseRequest.setImage(fileUrl);
+        }else {
+            courseRequest.setImage(null);
+        }
+        courseRequest.setCreateAt(System.currentTimeMillis());
         Course savedCourse = courseService.saveCourse(courseRequest);
         ApiResponse response = new ApiResponse();
         response.ok("OK", courseMapper.toCourse(savedCourse));
@@ -122,11 +133,19 @@ public class CourseController {
 
 //  Update existing course
     @PutMapping("/id/{courseId}")
-    public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId, @RequestBody CourseRequest courseRequest) {
+    public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId,
+                                                    @RequestPart("course") CourseRequest courseRequest,
+                                                    @RequestPart(value = "file", required = false) MultipartFile file) {
 
         Course updatedCourse = courseService.getCourseById(courseId);
         courseRequest.setCourseId(courseId);
-
+        if (file != null) {
+            String fileUrl = fileService.uploadFile(file);
+            courseRequest.setImage(fileUrl);
+        }else {
+            courseRequest.setImage(null);
+        }
+        courseRequest.setUpdateAt(System.currentTimeMillis());
         courseService.saveCourse(courseRequest);
 
         ApiResponse response = new ApiResponse();

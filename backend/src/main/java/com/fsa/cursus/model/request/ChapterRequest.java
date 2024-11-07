@@ -14,6 +14,7 @@ public class ChapterRequest {
     private Long chapterId;
     private String title;
     private String description;
+    private boolean status;
 
 //    private List<LessonRequest> lessons = new ArrayList<>();
     private Long courseId;

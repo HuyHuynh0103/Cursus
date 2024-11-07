@@ -38,7 +38,6 @@ public class ChapterServiceImpl implements ChapterService {
         return chapterRepository.findById(chapterId).orElse(null);
     }
 
-
     @Override
     public Chapter saveChapter(ChapterRequest request) {
         Chapter chapter = new Chapter();
@@ -47,6 +46,7 @@ public class ChapterServiceImpl implements ChapterService {
 
         chapter.setTitle(request.getTitle());
         chapter.setDescription(request.getDescription());
+        chapter.setStatus(request.isStatus());
 
         chapter.setCourse(courseRepository.findById(request.getCourseId())
                 .orElseThrow(() -> new DataNotFoundException("Course not found")));
@@ -69,6 +69,7 @@ public class ChapterServiceImpl implements ChapterService {
         Chapter chapter = new Chapter();
         chapter.setTitle(request.getTitle());
         chapter.setDescription(request.getDescription());
+        chapter.setStatus(request.isStatus());
         chapter.setCourse(course);
 
         return chapterRepository.save(chapter);
@@ -80,15 +81,13 @@ public class ChapterServiceImpl implements ChapterService {
         Chapter chapter = chapterRepository.findById(chapterId)
                 .orElseThrow(() -> new DataNotFoundException("Chapter with ID " + chapterId + " not found"));
 
-
         // Update the chapter fields from the request
         chapter.setTitle(request.getTitle());
         chapter.setDescription(request.getDescription());
-
+        chapter.setStatus(request.isStatus());
 
         return chapterRepository.save(chapter);
     }
-
 
 
     @Override

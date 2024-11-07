@@ -28,4 +28,8 @@ public class RegisterRequest {
     private String email;
 
     private boolean status;
+
+    private long createdAt = System.currentTimeMillis();
+
+    private long updatedAt = System.currentTimeMillis();
 }

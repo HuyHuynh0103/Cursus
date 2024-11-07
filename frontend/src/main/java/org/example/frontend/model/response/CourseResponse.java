@@ -4,6 +4,7 @@ package org.example.frontend.model.response;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ public class CourseResponse implements Serializable {
     private String name;
     private String description;
     private String image;
+    private MultipartFile file;
     private String summary;
     private int totalDuration;
     private double price;
@@ -26,4 +28,9 @@ public class CourseResponse implements Serializable {
     private Long teacherId;
     private List<ChapterResponse> chapters = new ArrayList<>();  // Danh sách chapters
     private Set<CategoryResponse> categories = new HashSet<>();
+
+    private long createdAt;
+    private long updatedAt;
+    private String createdAtDateTime; // dd/MM/yyyy HH:mm:ss
+    private String updatedAtDateTime; // dd/MM/yyyy HH:mm:ss
 }

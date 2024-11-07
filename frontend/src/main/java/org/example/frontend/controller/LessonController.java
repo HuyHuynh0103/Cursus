@@ -2,10 +2,8 @@ package org.example.frontend.controller;
 
 import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.LessonRequest;
-import org.example.frontend.model.response.ApiResponse;
-import org.example.frontend.model.response.AuthResponse;
-import org.example.frontend.model.response.ChapterResponse;
-import org.example.frontend.model.response.LessonResponse;
+import org.example.frontend.model.response.*;
+import org.example.frontend.service.ChapterService;
 import org.example.frontend.service.LessonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -24,6 +22,9 @@ public class LessonController {
     @Autowired
     private LessonService lessonService;
 
+    @Autowired
+    private ChapterService chapterService;
+
     @GetMapping(value = "/list")
     public String getAllLessons(
             Model model,
@@ -35,6 +36,11 @@ public class LessonController {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
                 return "redirect:/login";
+            }
+
+            ApiResponse<ChapterResponse> chapterResponse = chapterService.fetchChapterDetails(chapterId, userLogin.getAccessToken());
+            if (chapterResponse != null && chapterResponse.getPayload() != null) {
+                model.addAttribute("chapter", chapterResponse.getPayload());
             }
 
             // Call service to get lessons by chapterId

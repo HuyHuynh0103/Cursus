@@ -15,6 +15,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
@@ -55,10 +58,20 @@ public class AccountController {
     }
 
     @PutMapping("/id/{accountId}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId, @RequestPart("account") Account account, @RequestPart(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId,
+                                                     @RequestPart("account") Account account,
+                                                     @RequestPart(value = "file", required = false) MultipartFile file) {
         Account existingAccount = accountService.getAccountById(accountId);
         if (existingAccount == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(createApiResponse("Account not found", null));
+        }
+
+        Map<String, String> errors = new HashMap<>();
+        if (accountService.findByUsername(account.getUsername()) != null) {
+            errors.put("username", "Username already exists");
+        }
+        if (accountService.findByEmail(account.getEmail()) != null) {
+            errors.put("email", "Email already exists");
         }
 
         // Update the fields of the existing account with new values
@@ -88,22 +101,30 @@ public class AccountController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createAccount(@RequestPart("account") Account account, @RequestPart(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<ApiResponse> createAccount(
+            @RequestPart("account") Account account,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
 
-        // Check for existing username or email
+        Map<String, String> errors = new HashMap<>();
+
         if (accountService.findByUsername(account.getUsername()) != null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(createApiResponse("Username already exists", null));
+            errors.put("username", "Username already exists");
         }
         if (accountService.findByEmail(account.getEmail()) != null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(createApiResponse("Email already exists", null));
+            errors.put("email", "Email already exists");
         }
 
-        // Handle file upload
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors); // Pass the error map to metadata
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+
         if (file != null) {
             String fileUrl = fileService.uploadFile(file);
             account.setAvatar(fileUrl);
         } else {
-            account.setAvatar(null); // or set to a default URL if desired
+            account.setAvatar(null);
         }
 
         account.setPassword(passwordEncoder.encode(account.getPassword()));
