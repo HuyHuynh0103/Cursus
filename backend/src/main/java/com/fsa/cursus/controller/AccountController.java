@@ -58,7 +58,9 @@ public class AccountController {
     }
 
     @PutMapping("/id/{accountId}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId, @RequestPart("account") Account account, @RequestPart(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId,
+                                                     @RequestPart("account") Account account,
+                                                     @RequestPart(value = "file", required = false) MultipartFile file) {
         Account existingAccount = accountService.getAccountById(accountId);
         if (existingAccount == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(createApiResponse("Account not found", null));

@@ -28,4 +28,9 @@ public class CourseResponse implements Serializable {
     private Long teacherId;
     private List<ChapterResponse> chapters = new ArrayList<>();  // Danh sách chapters
     private Set<CategoryResponse> categories = new HashSet<>();
+
+    private long createdAt;
+    private long updatedAt;
+    private String createdAtDateTime; // dd/MM/yyyy HH:mm:ss
+    private String updatedAtDateTime; // dd/MM/yyyy HH:mm:ss
 }

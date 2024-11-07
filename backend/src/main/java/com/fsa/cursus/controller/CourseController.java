@@ -95,7 +95,7 @@ public class CourseController {
     public ResponseEntity<ApiResponse> saveCourse(@RequestPart("course") CourseRequest courseRequest,
                                                   Authentication authentication,
                                                   BindingResult bindingResult,
-                                                  @RequestPart("file") MultipartFile file) {
+                                                  @RequestPart(value = "file", required = false) MultipartFile file) {
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
         Account account = customUserDetails.getAccount();
 
@@ -107,6 +107,7 @@ public class CourseController {
         }else {
             courseRequest.setImage(null);
         }
+        courseRequest.setCreateAt(System.currentTimeMillis());
         Course savedCourse = courseService.saveCourse(courseRequest);
         ApiResponse response = new ApiResponse();
         response.ok("OK", courseMapper.toCourse(savedCourse));
@@ -132,11 +133,19 @@ public class CourseController {
 
 //  Update existing course
     @PutMapping("/id/{courseId}")
-    public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId, @RequestBody CourseRequest courseRequest) {
+    public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId,
+                                                    @RequestPart("course") CourseRequest courseRequest,
+                                                    @RequestPart(value = "file", required = false) MultipartFile file) {
 
         Course updatedCourse = courseService.getCourseById(courseId);
         courseRequest.setCourseId(courseId);
-
+        if (file != null) {
+            String fileUrl = fileService.uploadFile(file);
+            courseRequest.setImage(fileUrl);
+        }else {
+            courseRequest.setImage(null);
+        }
+        courseRequest.setUpdateAt(System.currentTimeMillis());
         courseService.saveCourse(courseRequest);
 
         ApiResponse response = new ApiResponse();
