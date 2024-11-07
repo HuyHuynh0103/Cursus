@@ -18,7 +18,6 @@ public interface ChapterService {
 
     ApiResponse<ChapterResponse> saveChapterByCourseId(Long courseId, ChapterRequest chapterRequest, String accessToken);
 
-
     // Xóa chapter với token truy cập
     ApiResponse<Void> deleteChapter(Long chapterId, String accessToken);
 
@@ -28,4 +27,6 @@ public interface ChapterService {
     // Cập nhật thông tin chapter với token truy cập
     ApiResponse<ChapterResponse> updateChapter(ChapterRequest chapterRequest, String accessToken);
 
+    // Distinct fetch method
+    ApiResponse fetchChapterDetails(Long chapterId, String accessToken);
 }

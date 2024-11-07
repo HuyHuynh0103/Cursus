@@ -41,7 +41,7 @@
             <div class="card-body">
               <table id="table-view" class="table table-bordered table-striped table-hover">
                 <thead>
-                <tr>
+                <tr class="text-center">
                 <!--chinh sua -->
                   <th style="width: 150px;">#ID</th>
                   <th>Course Name</th>
@@ -56,10 +56,10 @@
                 <tr th:each="course : ${courseList}">
                   <td class="text-center" th:text="${course.courseId}"></td>
                   <td th:text="${course.name}"></td>
-                  <td th:text="${course.price}"></td>
+                  <td class="text-center" th:text="${course.price}"></td>
                   <td th:text="${course.summary}"></td>
                   <td th:text="${course.image}"></td>
-                  <td th:text="${course.totalDuration}"></td>
+                  <td class="text-center" th:text="${course.totalDuration}"></td>
 
                   <td class="d-flex">
                     <!-- Nút xem chi tiết course -->
