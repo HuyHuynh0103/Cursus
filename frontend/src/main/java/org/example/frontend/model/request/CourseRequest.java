@@ -1,10 +1,12 @@
 package org.example.frontend.model.request;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
@@ -23,5 +25,8 @@ public class CourseRequest {
     private double price;
 
     private Long teacherId;
-    Set<Long> categoryIds;
+    private Set<Long> categoryIds;
+
+    @JsonIgnore
+    private MultipartFile file;
 }

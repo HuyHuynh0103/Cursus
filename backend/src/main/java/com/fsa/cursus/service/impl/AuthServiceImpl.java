@@ -1,6 +1,4 @@
-package com.fsa.cursus.service.Impl;
-
-
+package com.fsa.cursus.service.impl;
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.request.AuthRequest;
 import com.fsa.cursus.model.request.LoginRequest;
@@ -44,6 +42,8 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(request.getEmail());
         user.setRole(request.getRole().toUpperCase());
         user.setStatus(true);
+        user.setCreatedAt(System.currentTimeMillis());
+        user.setUpdatedAt(System.currentTimeMillis());
 
         // Save
         userService.saveOrUpdate(user);
@@ -82,6 +82,7 @@ public class AuthServiceImpl implements AuthService {
             authResponse.setFullName(user.getFullName());
             authResponse.setUsername(user.getUsername());
             authResponse.setAvatar(user.getAvatar());
+            authResponse.setId(user.getAccountId());
             authResponse.setRole(user.getRole());
             authResponse.setAccessToken(accessToken);
             authResponse.setRefreshToken(refreshToken);

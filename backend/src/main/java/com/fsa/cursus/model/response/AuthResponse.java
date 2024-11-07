@@ -11,6 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class AuthResponse {
 
+    private long id;
     private String fullName;
     private String username;
     private String role;

@@ -58,7 +58,11 @@
                 </tr>
                 <tr>
                   <th>Image</th>
-                  <td th:text="${course.image}"></td>
+                  <td>
+                    <img th:src="${course.image != null ? course.image : '/img/no-img-available.jpg'}"
+                         alt="This course image have not been set yet."
+                         style="width: 100px; height: 100px;">
+                  </td>
                 </tr>
                 <tr>
                   <th>Duration</th>

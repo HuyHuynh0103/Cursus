@@ -1,4 +1,4 @@
-package org.example.frontend.model.request;
+package com.fsa.cursus.model.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.Email;

@@ -56,8 +56,11 @@ public class CourseServiceImpl implements CourseService {
         if (request.getCourseId() == 0) {
             course = new Course();
             course.setAccount(accountRepository.findById(request.getTeacherId()).get());
+            course.setCreatedAt(request.getCreateAt());
+            course.setUpdatedAt(0);
         }else{
             course = getCourseById(request.getCourseId());
+            course.setUpdatedAt(request.getUpdateAt());
         }
 
         course.setName(request.getName());
@@ -66,7 +69,7 @@ public class CourseServiceImpl implements CourseService {
         course.setSummary(request.getSummary());
         course.setPrice(request.getPrice());
         course.setTotalDuration(request.getTotalDuration());
-
+        course.setImage(request.getImage());
 
         Set<Long> categories = request.getCategoryIds();
         Set<Category> categoriesSet = new HashSet<>();

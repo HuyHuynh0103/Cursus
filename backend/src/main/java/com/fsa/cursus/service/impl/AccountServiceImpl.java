@@ -1,11 +1,10 @@
-package com.fsa.cursus.service.Impl;
+package com.fsa.cursus.service.impl;
 
 import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
-import org.example.frontend.model.request.AccountRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;

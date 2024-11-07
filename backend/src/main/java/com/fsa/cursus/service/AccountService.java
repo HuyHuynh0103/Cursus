@@ -2,7 +2,6 @@ package com.fsa.cursus.service;
 
 
 import com.fsa.cursus.model.entity.Account;
-import org.example.frontend.model.request.AccountRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

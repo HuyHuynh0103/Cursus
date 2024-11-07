@@ -50,10 +50,16 @@
                                     </label>
 
                                     <div class="col-sm-9">
-                                        <input type="email" class="form-control" id="email" placeholder="Enter email"
-                                               th:field="*{email}" required>
-                                        <div th:if="${error}" class="text-danger">
-                                            <span th:text="${error}">Error Message</span>
+                                        <input type="email" class="form-control"
+                                               id="email" placeholder="Enter email"
+                                               th:field="*{email}"
+                                               th:classappend="${emailError} ? 'is-invalid' : ''" required>
+
+                                        <!-- Error message with enhanced styling -->
+                                        <div th:if="${emailError}"
+                                             class="error-message text-danger">
+                                            <span th:text="${emailError}"
+                                                  style="font-size: 13px; margin-top: 4px;"></span>
                                         </div>
                                     </div>
                                 </div>
@@ -80,13 +86,19 @@
                                         <span style="color: red;">*</span>
                                     </label>
                                     <div class="col-sm-9">
-                                        <input type="text" class="form-control" id="username"
-                                               placeholder="Enter username"
-                                               th:field="*{username}" required>
-                                        <div th:if="${#fields.hasErrors('username')}" class="text-danger">
-                                            <span th:errors="*{username}">Username Error</span>
+                                        <input type="text" class="form-control"
+                                               id="username" placeholder="Enter username"
+                                               th:field="*{username}"
+                                               th:classappend="${usernameError} ? 'is-invalid' : ''" required>
+
+                                        <!-- Enhanced error message display -->
+                                        <div th:if="${usernameError}"
+                                             class="error-message text-danger">
+                                            <span th:text="${usernameError}"
+                                                  style="font-size: 13px; margin-top: 4px;"></span>
                                         </div>
                                     </div>
+
                                 </div>
 
                                 <div class="form-group row" th:if="${!isUpdate}">

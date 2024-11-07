@@ -48,6 +48,11 @@ public class Course implements Serializable {
   @Column(name = "price", nullable = false)
   private double price;  // Giá bán
 
+  @Column(name = "created_at")
+  private long createdAt;
+
+  @Column(name = "updated_at")
+  private long updatedAt;
   /*
    *
    * Relations

@@ -113,9 +113,24 @@ public class AccountServiceImpl implements AccountService {
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
         try {
-            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT + "/id/" + accountRequest.getAccountId(), HttpMethod.PUT, requestEntity, ApiResponse.class);
+            // Call the external API to update the account
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
+                    API_URL_ACCOUNT + "/id/" + accountRequest.getAccountId(),
+                    HttpMethod.PUT,
+                    requestEntity,
+                    ApiResponse.class
+            );
 
-            return responseEntity.getBody();
+            return responseEntity.getBody();  // Return the API response
+        } catch (HttpClientErrorException e) {
+            // Handle client error (e.g., bad request, not found)
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             return null;
@@ -131,10 +146,8 @@ public class AccountServiceImpl implements AccountService {
 
         // Add file part if present
         if (accountRequest.getFile() != null && !accountRequest.getFile().isEmpty()) {
-            // Create a temporary file
             File tempFile = new File(System.getProperty("java.io.tmpdir"), accountRequest.getFile().getOriginalFilename());
             try {
-                // Transfer the file content to the temporary file
                 accountRequest.getFile().transferTo(tempFile);
                 body.add("file", new FileSystemResource(tempFile));
             } catch (IOException e) {
@@ -158,20 +171,27 @@ public class AccountServiceImpl implements AccountService {
         jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> accountEntity = new HttpEntity<>(accountJson, jsonHeaders);
 
-        // Add JSON entity to the body
         body.add("account", accountEntity);
-
-        // Create the request entity with the multipart body and headers
         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
 
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_ACCOUNT, HttpMethod.POST, requestEntity, ApiResponse.class);
             return responseEntity.getBody();
+        } catch (HttpClientErrorException e) {
+            // Parse response body to get the error details
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             return null;
         }
     }
+
 
     @Override
     public ApiResponse requestResetPassword(String email) {
