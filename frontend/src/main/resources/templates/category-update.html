@@ -45,12 +45,15 @@
                             >
 
                                 <div class="form-group">
-                                    <label for="courseName">category name</label>
+                                    <label for="courseName">Category Name</label>
                                     <input type="text" class="form-control" id="courseName" placeholder="Enter category name"
                                            th:field="*{categoryName}" required>
                                     <div th:if="${#fields.hasErrors('categoryName')}" class="text-danger">
-                                        <span th:errors="*{name}">Enter category name</span>
+                                        <span th:errors="*{categoryName}">Enter category name</span>
                                     </div>
+                                    <th:if test="${errorMap != null && errorMap['categoryName'] != null}">
+                                        <p class="text-danger" th:text="${errorMap['categoryName']}"></p>
+                                    </th:if>
                                 </div>
 
 
@@ -65,46 +68,11 @@
                                     </div>
                                 </div>
 
-<!--                                <div class="form-group">-->
-<!--                                    <label for="courseSummary">Course summary</label>-->
-<!--                                    <input type="text" class="form-control" id="courseSummary" placeholder="Enter course summary"-->
-<!--                                           th:field="*{summary}" required>-->
-<!--                                    <div th:if="${#fields.hasErrors('price')}" class="text-danger">-->
-<!--                                        <span th:errors="*{summary}"></span>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-
-<!--                                <div class="form-group">-->
-<!--                                    <label for="courseDuration">Course duration</label>-->
-<!--                                    <input type="text" class="form-control" id="courseDuration" placeholder="Enter course duration"-->
-<!--                                           th:field="*{totalDuration}" required>-->
-<!--                                    <div th:if="${#fields.hasErrors('price')}" class="text-danger">-->
-<!--                                        <span th:errors="*{totalDuration}"></span>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-
-<!--                                <div class="form-group">-->
-<!--                                    <label for="courseImage">Course image</label>-->
-<!--                                    <input type="text" class="form-control" id="courseImage" placeholder="image"-->
-<!--                                           th:field="*{image}" required>-->
-<!--                                    <div th:if="${#fields.hasErrors('image')}" class="text-danger">-->
-<!--                                        <span th:errors="*{image}"></span>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-
-<!--                                <div class="form-group">-->
-<!--                                    <label for="courseDescription">Course description</label>-->
-<!--                                    <input type="text" class="form-control" id="courseDescription" placeholder="image"-->
-<!--                                           th:field="*{description}" required>-->
-<!--                                    <div th:if="${#fields.hasErrors('description')}" class="text-danger">-->
-<!--                                        <span th:errors="*{description}"></span>-->
-<!--                                    </div>-->
-<!--                                </div>-->
                                 <div class="form-group">
                                     <button type="submit" class="btn btn-primary"
                                     >SAVE</button>
                                     <input type="hidden" class="form-control" name="categoryId" th:field="*{categoryId}">
-<!--                                    <input type="hidden" class="form-control" name="teacherId" th:field="*{teacherId}">-->
+                                    <!--                                    <input type="hidden" class="form-control" name="teacherId" th:field="*{teacherId}">-->
                                     <a class="btn btn-secondary" href="/category/list">Cancel</a>
                                 </div>
                             </form>

@@ -24,7 +24,8 @@ public class Category {
   @Column(name = "category_id")
   private Long categoryId;
 
-  @Column(name = "category_name")
+
+  @Column(name = "category_name", unique = true)
   private String categoryName;
 
   @Column(name = "category_status")

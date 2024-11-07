@@ -90,11 +90,21 @@ public class CategoryServiceImpl implements CategoryService {
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_CATEGORY + "/id/" + categoryRequest.getCategoryId(), HttpMethod.PUT, entity, ApiResponse.class);
             return responseEntity.getBody();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return null;
+        }  catch (HttpClientErrorException ex) {
+            try {
+                if (ex.getStatusCode() != HttpStatus.OK) {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    ApiResponse apiResponse = objectMapper.readValue(ex.getResponseBodyAsString(), ApiResponse.class);
+                    return apiResponse;
+                }
+            } catch (Exception e) {
+                return null;
+            }
         }
+
+        return null;
     }
+
 
     @Override
     public ApiResponse addCategory(CategoryRequest categoryRequest, String accessToken) {
@@ -107,11 +117,23 @@ public class CategoryServiceImpl implements CategoryService {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_CATEGORY, HttpMethod.POST, entity, ApiResponse.class);
 
             return responseEntity.getBody();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            return null;
+
+
+        } catch (HttpClientErrorException ex) {
+            try {
+                if (ex.getStatusCode() != HttpStatus.OK) {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    ApiResponse apiResponse = objectMapper.readValue(ex.getResponseBodyAsString(), ApiResponse.class);
+                    return apiResponse;
+                }
+            } catch (Exception e) {
+                return null;
+            }
         }
+
+        return null;
     }
+
 
     @Override
     public ApiResponse getAll(String accessToken) {

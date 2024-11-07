@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-
+    Boolean existsByCategoryNameAndCategoryIdNot(String categoryName , Long Id);
 }

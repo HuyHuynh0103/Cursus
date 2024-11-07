@@ -61,7 +61,6 @@ public class CategoryController {
         }
     }
 
-
     //  Adding new course
     @GetMapping("/add")
     public String addCategory(Model model) {
@@ -69,6 +68,8 @@ public class CategoryController {
         categoryRespone.setCategoryId(0L);
         model.addAttribute("category",categoryRespone);
         model.addAttribute("isUpdate", false);
+        Map<String, String > errorMap = new HashMap<>();
+        model.addAttribute("errorMap", errorMap);
         return "category-update";
     }
 
@@ -83,17 +84,25 @@ public class CategoryController {
             }
 
             if (bindingResult.hasErrors()) {
-                return "account-update"; // Return to the form if there are validation errors
+                model.addAttribute("error" , bindingResult.getAllErrors());
+                return "category-update"; // Return to the form if there are validation errors
             }
 
             ApiResponse apiResponse = categoryService.addCategory(category, userLogin.getAccessToken());
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
-            {
+
+            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS")) {
                 return "redirect:/category/list";
+            } else {
+                model.addAttribute("messageError", "An error has occurred, please accept it again!");
+
+                Map<String, String> errorMap = apiResponse.getError();
+                model.addAttribute("errorMap", errorMap);
+                model.addAttribute("category",category);
+                model.addAttribute("isUpdate", false);
+                model.addAttribute("error" , bindingResult.getAllErrors());
+                return "category-update"; // Return to the form if there are validation errors
             }
-            return "error";
-        }catch (Exception ex)
-        {
+        } catch (Exception ex){
             ex.printStackTrace();
             return "error";
         }
@@ -112,6 +121,8 @@ public class CategoryController {
             if (apiResponse != null) {
                 model.addAttribute("category", apiResponse.getPayload());
                 model.addAttribute("isUpdate", true);
+                Map<String, String > errorMap = new HashMap<>();
+                model.addAttribute("errorMap", errorMap);
                 return "category-update";
             }
 
@@ -132,15 +143,25 @@ public class CategoryController {
             }
 
             if (bindingResult.hasErrors()) {
-                return "course-update"; // Return to the form if there are validation errors
+                model.addAttribute("error" , bindingResult.getAllErrors());
+                return "category-update"; // Return to the form if there are validation errors
             }
             categoryRequest.setCategoryId(categoryRequest.getCategoryId());
             ApiResponse apiResponse = categoryService.updateCategory(categoryRequest, userLogin.getAccessToken());
             if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
             {
                 return "redirect:/category/list";
+            }else {
+                model.addAttribute("messageError", "An error has occurred, please accept it again!");
+
+                Map<String, String> errorMap = apiResponse.getError();
+                model.addAttribute("errorMap", errorMap);
+                model.addAttribute("category",categoryRequest);
+                model.addAttribute("isUpdate", false);
+                model.addAttribute("error" , bindingResult.getAllErrors());
+                return "category-update";
             }
-            return "error";
+//            return "error";
         }catch (Exception ex)
         {
             ex.printStackTrace();
