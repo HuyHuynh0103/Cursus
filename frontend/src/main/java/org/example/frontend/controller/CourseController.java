@@ -33,6 +33,7 @@ public class CourseController {
             if (userLogin == null) {
                 return "redirect:/login";
             }
+
             ApiResponse<List<CourseResponse>> apiResponse = courseService.getAllCoursesByAccount(currentPage, pageSize, userLogin.getAccessToken());
 
             System.out.println(apiResponse);

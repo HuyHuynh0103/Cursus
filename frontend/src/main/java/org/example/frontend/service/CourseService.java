@@ -16,4 +16,8 @@ public interface CourseService{
     ApiResponse addCourse(CourseRequest courseRequest, String accessToken);
 
     ApiResponse getAllCoursesByAccount(int currentPage, int pageSize, String accessToken);
+
+    // Distinct fetch method
+    ApiResponse fetchCourseDetails(Long courseId, String accessToken);
+
 }

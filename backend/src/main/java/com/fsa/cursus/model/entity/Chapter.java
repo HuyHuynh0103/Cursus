@@ -25,6 +25,9 @@ public class Chapter implements Serializable {
   @Column(name = "description", length = 500)
   private String description;
 
+  @Column(name = "status", nullable = false)
+  private boolean status;
+
   @ManyToOne
   @JoinColumn(name = "course_id")  // Khóa ngoại liên kết với bảng Course
   private Course course;

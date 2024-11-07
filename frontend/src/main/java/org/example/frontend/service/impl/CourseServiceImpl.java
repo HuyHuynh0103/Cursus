@@ -200,6 +200,22 @@ public class CourseServiceImpl implements CourseService {
         }
     }
 
+    // New fetchCourseDetails method
+    @Override
+    public ApiResponse fetchCourseDetails(Long courseId, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            ResponseEntity<ApiResponse<CourseResponse>> response = restTemplate.exchange(
+                    API_URL_COURSE + "/detail/" + courseId, HttpMethod.GET, entity, new ParameterizedTypeReference<ApiResponse<CourseResponse>>() {});
+            return response.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
 
     private HttpHeaders createAuthHeaders(String accessToken) {
         HttpHeaders headers = new HttpHeaders();

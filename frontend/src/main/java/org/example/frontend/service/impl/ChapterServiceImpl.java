@@ -155,6 +155,22 @@ public class ChapterServiceImpl implements ChapterService {
         }
     }
 
+    // New fetchCourseDetails method
+    @Override
+    public ApiResponse fetchChapterDetails(Long chapterId, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        try {
+            ResponseEntity<ApiResponse<ChapterResponse>> response = restTemplate.exchange(
+                    API_URL_CHAPTER + "/" + chapterId, HttpMethod.GET, entity, new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {});
+            return response.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // Helper method to create headers with authorization
     private HttpHeaders createAuthHeaders(String accessToken) {
         HttpHeaders headers = new HttpHeaders();
