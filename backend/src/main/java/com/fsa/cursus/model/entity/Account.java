@@ -65,4 +65,7 @@ public class Account implements Serializable {
     public Account(Long accountId) {
         this.accountId = accountId;
     }
+
+    @ManyToMany(mappedBy = "accountSet")
+    private Set<Course> courseSet;
 }

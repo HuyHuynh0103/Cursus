@@ -39,6 +39,9 @@ public class SecurityConfig {
     // accountURL
     "/api/accounts/id/**",
 
+    // cartURL
+    "/api/cart/**",
+
     "/api/chapters/**",
     "/api/accounts/request-reset-password/**",
     "/api/accounts/reset-password/**",

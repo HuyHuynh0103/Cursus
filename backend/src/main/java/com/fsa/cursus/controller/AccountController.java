@@ -134,7 +134,7 @@ public class AccountController {
         account.setPassword(passwordEncoder.encode(newPassword));  // Hash the new password
         account.setResetToken(null);                               // Clear the reset token after use
         accountService.saveOrUpdate(account);
-        return ResponseEntity.ok(createApiResponse("Password reset successfully", null));
+        return ResponseEntity.ok(createApiResponse("Add courses successfully", null));
     }
 
     private ApiResponse createApiResponse(String message, Object data) {
