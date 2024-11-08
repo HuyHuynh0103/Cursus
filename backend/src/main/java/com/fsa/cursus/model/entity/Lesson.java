@@ -32,6 +32,12 @@ public class Lesson implements Serializable {
   @Column(name = "status")
   private boolean status;
 
+  @Column(name = "created_at")
+  private long createdAt;
+
+  @Column(name = "updated_at")
+  private long updatedAt;
+
   @ManyToOne
   @JoinColumn(name = "chapter_id")  // Khóa ngoại liên kết với bảng Chapter
   private Chapter chapter;

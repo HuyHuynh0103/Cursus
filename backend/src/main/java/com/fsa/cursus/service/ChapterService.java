@@ -10,13 +10,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface ChapterService {
-    public List<Chapter> findAll();
-    Page<Chapter> getAllChapters(Pageable pageable);
     Chapter getChapterById(Long chapterId);
-    Chapter saveChapter(ChapterRequest request);
-    boolean deleteChapterById(Long chapterId);
-    Chapter createChapterByCourseId(Long courseId, ChapterRequest request);
     Page<Chapter> getAllChaptersByCourseId(Long courseId, Pageable pageable);
-    Chapter updateChapter(Long chapterId, ChapterRequest request);
-
+    public Chapter saveChapter(ChapterRequest request);
 }

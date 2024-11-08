@@ -16,5 +16,10 @@ public class ChapterResponse implements Serializable {
     private String content;
     private boolean status;
 
+    private long createdAt;
+    private long updatedAt;
+    private String createdAtDateTime; // dd/MM/yyyy HH:mm:ss
+    private String updatedAtDateTime; // dd/MM/yyyy HH:mm:ss
+
     private Long courseId;
 }

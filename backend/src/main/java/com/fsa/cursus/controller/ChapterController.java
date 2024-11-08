@@ -68,40 +68,12 @@ public class ChapterController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    // Tạo mới thông tin chapter
-    // Create a new chapter
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @PostMapping("/create")
-    public ResponseEntity<ApiResponse> createChapter(
-            @Valid @RequestBody ChapterRequest request,
-            BindingResult bindingResult) {
-
-        ApiResponse apiResponse = new ApiResponse();
-
-        if (bindingResult.hasErrors()) {
-            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
-        }
-
-        try {
-            // Save the chapter
-            Chapter result = chapterService.saveChapter(request);
-            apiResponse.ok(chapterMapper.convertToDTO(result));
-            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
-        } catch (DataNotFoundException e) {
-            apiResponse.setMessage("Course not found: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            apiResponse.setMessage("Failed to save chapter: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
 
     // Update an existing chapter by ID
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PutMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> updateChapter(
-            @PathVariable Long chapterId,
-            @Valid @RequestBody ChapterRequest request,
+            @Valid @RequestBody ChapterRequest chapterRequest,
             BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             ApiResponse apiResponse = new ApiResponse();
@@ -109,7 +81,8 @@ public class ChapterController {
             return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
         try {
-            Chapter updatedChapter = chapterService.updateChapter(chapterId, request);
+            chapterRequest.setUpdateAt(System.currentTimeMillis());
+            Chapter updatedChapter = chapterService.saveChapter(chapterRequest);
             ApiResponse apiResponse = new ApiResponse();
             apiResponse.ok(chapterMapper.convertToDTO(updatedChapter));
             return new ResponseEntity<>(apiResponse, HttpStatus.OK);
@@ -120,28 +93,11 @@ public class ChapterController {
         }
     }
 
-    // Create a new chapter by course ID
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping("/course/{courseId}")
-    public ResponseEntity<ApiResponse> createChapterByCourseId(@PathVariable Long courseId,
-                                                               @Valid @RequestBody ChapterRequest request,
-                                                               BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.setMessage("Validation Error");
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
-        }
-
-        Chapter result = chapterService.createChapterByCourseId(courseId, request);
-        ApiResponse apiResponse = new ApiResponse();
-        apiResponse.ok(chapterMapper.convertToDTO(result));
-        return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
-    }
-
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @PostMapping("/save")
     public ResponseEntity<ApiResponse> saveChapter(
-            @Valid @RequestBody ChapterRequest request,
+            @PathVariable Long courseId,
+            @RequestBody @Valid ChapterRequest chapterRequest,
             BindingResult bindingResult) {
 
         ApiResponse apiResponse = new ApiResponse();
@@ -152,8 +108,16 @@ public class ChapterController {
         }
 
         try {
+            // Set the course ID in ChapterRequest from the path variable
+            chapterRequest.setCourseId(courseId);
+
+//            // Setting creation and update timestamps
+//            long currentTimeMillis = System.currentTimeMillis();
+//            chapterRequest.setCreateAt(currentTimeMillis);
+//            chapterRequest.setUpdateAt(currentTimeMillis);
+
             // Save the chapter
-            Chapter result = chapterService.saveChapter(request);
+            Chapter result = chapterService.saveChapter(chapterRequest);
             apiResponse.ok(chapterMapper.convertToDTO(result));
             return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
         } catch (DataNotFoundException e) {

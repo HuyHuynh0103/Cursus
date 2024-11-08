@@ -28,6 +28,8 @@ public class LessonMapper {
         lessonResponse.setVideo(lesson.getVideo());
         lessonResponse.setDuration(lesson.getDuration());
         lessonResponse.setStatus(lesson.isStatus());
+        lessonResponse.setCreatedAt(lesson.getCreatedAt());
+        lessonResponse.setCreatedAt(lesson.getUpdatedAt());
 
         lessonResponse.setChapterId(lesson.getChapter().getChapterId());
 

@@ -9,13 +9,10 @@ import org.springframework.data.domain.Pageable;
 import java.util.List;
 
 public interface LessonService {
-    public List<Lesson> findAll();
-    Page<Lesson> getAllLessons(Pageable pageable);
     Lesson getLessonById(Long lessonId);
     Lesson saveLesson(LessonRequest request);
-    boolean deleteLessonById(Long lessonId);
-    Lesson createLessonByChapterId(Long chapterId, LessonRequest request);
-    Lesson updateLesson(Long lessonId, LessonRequest request);
+//    Lesson createLessonByChapterId(Long chapterId, LessonRequest request);
+//    Lesson updateLesson(Long lessonId, LessonRequest request);
     Page<Lesson> getAllLessonsByChapterId(Long chapterId, Pageable pageable);
 
 }

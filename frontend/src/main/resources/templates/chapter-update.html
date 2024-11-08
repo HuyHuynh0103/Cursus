@@ -42,7 +42,7 @@
             <div class="card-body">
               <form th:action="@{'/chapter/save'(courseId=${courseId})}" method="post" th:object="${chapter}">
                   <input type="hidden" th:field="*{chapterId}">
-<!--                  <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />-->
+                  <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />
 
                 <!-- Chapter Title -->
                 <div class="form-group">
@@ -92,20 +92,6 @@
                 </div>
               </form>
 
-<!--                <input type="hidden" class="form-control"-->
-<!--                       th:if="${isUpdate}" th:field="${chapter.chapterId}">-->
-<!--                <input type="hidden" class="form-control"-->
-<!--                       th:if="${!isUpdate}" name="chapterId" th:value="0">-->
-<!--                <div class="form-group">-->
-<!--                  <button type="submit" class="btn btn-primary">SAVE</button>-->
-<!--                  <a class="btn btn-secondary" href="/chapter/list">Cancel</a>-->
-<!--                </div>-->
-
-<!--              &lt;!&ndash; Delete button (Chỉ hiển thị nếu đang cập nhật chapter) &ndash;&gt;-->
-<!--              <form th:action="@{/chapter/delete}" method="post" th:if="${isUpdate}">-->
-<!--                <input type="hidden" name="chapterId" th:value="${chapter.chapterId}">-->
-<!--                <button type="submit" class="btn btn-danger">Delete</button>-->
-<!--              </form>-->
 
               </form>
 

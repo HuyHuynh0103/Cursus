@@ -11,10 +11,17 @@ public class LessonResponse implements Serializable {
     // Thông tin Bài học trả về
     private Long lessonId;
     private Long chapterId;
+    private Long courseId;
+
     private String title;
     private String content;
     private String video;
     private int duration;
     private boolean status;
+
+    private long createdAt;
+    private long updatedAt;
+    private String createdAtDateTime; // dd/MM/yyyy HH:mm:ss
+    private String updatedAtDateTime; // dd/MM/yyyy HH:mm:ss
 
 }

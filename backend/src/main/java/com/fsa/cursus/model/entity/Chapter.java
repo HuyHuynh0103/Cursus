@@ -28,6 +28,12 @@ public class Chapter implements Serializable {
   @Column(name = "status", nullable = false)
   private boolean status;
 
+  @Column(name = "created_at")
+  private long createdAt;
+
+  @Column(name = "updated_at")
+  private long updatedAt;
+
   @ManyToOne
   @JoinColumn(name = "course_id")  // Khóa ngoại liên kết với bảng Course
   private Course course;

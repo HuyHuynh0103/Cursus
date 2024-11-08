@@ -16,6 +16,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,6 +40,7 @@ public class ChapterController {
             @RequestParam Long courseId,
             @RequestParam(defaultValue = "1") Integer currentPage,
             @RequestParam(defaultValue = "10") Integer size,
+            ChapterResponse chapterResponse,
             HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -43,10 +48,10 @@ public class ChapterController {
                 return "redirect:/login";
             }
 
-            ApiResponse<CourseResponse> courseResponse = courseService.fetchCourseDetails(courseId, userLogin.getAccessToken());
-            if (courseResponse != null && courseResponse.getPayload() != null) {
-                model.addAttribute("course", courseResponse.getPayload());
-            }
+                ApiResponse<CourseResponse> courseResponse = courseService.fetchCourseDetails(courseId, userLogin.getAccessToken());
+                if (courseResponse != null && courseResponse.getPayload() != null) {
+                    model.addAttribute("course", courseResponse.getPayload());
+                }
 
             // Call service to get chapters by courseId
             ApiResponse<List<ChapterResponse>> apiResponse = chapterService.getChaptersByCourseId(courseId, currentPage, size, userLogin.getAccessToken());
@@ -68,9 +73,26 @@ public class ChapterController {
             model.addAttribute("currentPage", currentPage);
             model.addAttribute("size", size);
 
+            // Format timestamps in chapterList
+            if (chapterList != null) {
+                for (ChapterResponse chapter : chapterList) {
+                    // Format createdAt timestamp
+                    Long created = chapter.getCreatedAt();
+                    if (created != null) {
+                        LocalDateTime createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(created), ZoneId.systemDefault());
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                        chapter.setCreatedAtDateTime(createdAt.format(formatter)); // Set formatted string
+                    }
 
-//            // Add a new, empty Chapter object to avoid Thymeleaf errors
-//            model.addAttribute("chapter", new ChapterResponse());
+                    // Format updatedAt timestamp
+                    Long updated = chapter.getUpdatedAt();
+                    if (updated != null) {
+                        LocalDateTime updatedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updated), ZoneId.systemDefault());
+                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                        chapter.setUpdatedAtDateTime(updatedAt.format(formatter)); // Set formatted string
+                    }
+                }
+            }
 
             return "chapter-list";
         } catch (Exception ex) {
@@ -90,6 +112,7 @@ public class ChapterController {
 
             ApiResponse<ChapterResponse> apiResponse = chapterService.getChapterById(chapterId, userLogin.getAccessToken());
             if (apiResponse != null) {
+
                 model.addAttribute("chapter", apiResponse.getPayload());
                 model.addAttribute("courseId", apiResponse.getPayload().getCourseId());  // Add courseId to model
 
@@ -130,7 +153,7 @@ public class ChapterController {
 
     // Display chapter update form
     @GetMapping("/update/{chapterId}")
-    public String updateChapter(Model model, @PathVariable Long chapterId, HttpSession session) {
+    public String updateChapter(Model model, @PathVariable Long chapterId, HttpSession session, ChapterResponse chapterResponse) {
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
         if (userLogin == null) {
             return "redirect:/login";
@@ -175,7 +198,7 @@ public class ChapterController {
             }
 
             if (chapterRequest.getChapterId() != null) {
-                chapterService.updateChapter(chapterRequest, userLogin.getAccessToken());
+                chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
                 chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
@@ -192,17 +215,4 @@ public class ChapterController {
     }
 
 
-    @DeleteMapping("/delete/{chapterId}")
-    public String deleteChapter(@PathVariable Long chapterId, HttpSession session) {
-        try {
-            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-            if (userLogin == null) {
-                return "redirect:/login";
-            }
-            chapterService.deleteChapter(chapterId, userLogin.getAccessToken());
-            return "redirect:/chapter/list";
-        } catch (Exception e) {
-            return "error";
-        }
-    }
 }
