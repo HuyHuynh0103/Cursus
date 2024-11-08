@@ -7,6 +7,8 @@ import com.fsa.cursus.model.response.CourseAccountResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface AccountService {
 
     Account findByUsername(String username);
@@ -20,5 +22,7 @@ public interface AccountService {
 
     void insertCourseIntoCart(Long accountId, Long courseId);
     Course checkCourseIntoCart(Long accountId, Long courseId);
+
+    List<Course> readAllCourseFromAccount(Long accountId);
 }
 

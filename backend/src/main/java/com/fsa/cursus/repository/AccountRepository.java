@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -24,8 +25,10 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @Query(value = "INSERT INTO course_account (course_id, account_id) VALUES (:courseId, :accountId)", nativeQuery = true)
     void insertCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
 
-//    @Query(value = "SELECT ca FROM course_account ca WHERE ca.course_id = 1 AND ca.account_id = 113", nativeQuery = true)
     @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE c.courseId = :courseId AND a.accountId = :accountId")
     Course checkCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
+
+    @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE a.accountId = :accountId")
+    List<Course> readAllCourseFromAccount(@Param("accountId") Long accountId);
 }
 

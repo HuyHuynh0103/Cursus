@@ -1,10 +1,11 @@
 package com.fsa.cursus.controller;
 
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Category;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.mapper.AccountMapper;
-import com.fsa.cursus.model.response.ApiResponse;
-import com.fsa.cursus.model.response.CourseAccountResponse;
+import com.fsa.cursus.model.response.*;
+import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/cart")
@@ -36,12 +37,15 @@ public class CartController {
   @Autowired
   private FileService fileService;
 
+  @Autowired
+  private AccountRepository accountRepository;
+
   /*
   *
   * API methods
   *
   * */
-  @GetMapping("/add-to-cart")
+  @PostMapping("/add-to-cart")
   public ResponseEntity<ApiResponse> insertCourseIntoCart(@RequestParam Long accountId, @RequestParam Long courseId) {
     accountService.insertCourseIntoCart(accountId, courseId);
     return ResponseEntity.ok(createApiResponse("Add course successfully", null));
@@ -56,19 +60,67 @@ public class CartController {
     if (ca != null) {
       // from chatGPT
       Optional<Account> accountOptional = ca.getAccountSet().stream().filter(account -> account.getAccountId().equals(accountId)).findFirst();
-
       CourseAccountResponse csa = new CourseAccountResponse();
       if (accountOptional.isPresent()) {
         csa.setAccountId(accountOptional.get().getAccountId());
       }
       csa.setCourseId(ca.getCourseId());
-
       apiResponse.ok(csa);
     } else {
       apiResponse.ok("Not found", HttpStatus.OK);
       return new ResponseEntity<>(apiResponse, HttpStatus.OK);
     }
 
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @GetMapping("/get-all-in-cart")
+  public ResponseEntity<ApiResponse> getAllInCart(@RequestParam Long accountId) {
+    ApiResponse apiResponse = new ApiResponse();
+    List<Course> cList = accountService.readAllCourseFromAccount(accountId);
+
+    List<CourseResponse> csaList = new ArrayList<>();
+
+    if (!cList.isEmpty()) {
+      for (Course c : cList) {
+        CourseResponse csaTemp = new CourseResponse();
+
+        // adding information of coding
+        csaTemp.setCourseId(c.getCourseId());
+        csaTemp.setName(c.getName());
+        csaTemp.setDescription(c.getDescription());
+        csaTemp.setImage(c.getImage());
+        csaTemp.setSummary(c.getSummary());
+        csaTemp.setTotalDuration(c.getTotalDuration());
+        csaTemp.setPrice(c.getPrice());
+
+        // adding account
+        Account account = c.getAccount();
+        if (account != null) {
+          AccountResponse accountResponse = new AccountResponse();
+          accountResponse.setAccountId(account.getAccountId());
+          accountResponse.setFullName(account.getFullName());
+          csaTemp.setAccount(accountResponse);
+        }
+
+        // adding categories set
+        Set<Category> categories = c.getCategorySet();
+        Set<CategoryResponse> categoriesResponse = new HashSet<>();
+        for (Category category : categories){
+          CategoryResponse categoryResponse = new CategoryResponse();
+          categoryResponse.setCategoryId(category.getCategoryId());
+          categoryResponse.setCategoryName(category.getCategoryName());
+
+          categoriesResponse.add(categoryResponse);
+        }
+        csaTemp.setCategories(categoriesResponse);
+
+        // save all category into course.
+        csaList.add(csaTemp);
+      }
+    }
+
+    apiResponse.ok(csaList);
     return new ResponseEntity<>(apiResponse, HttpStatus.OK);
   }
 

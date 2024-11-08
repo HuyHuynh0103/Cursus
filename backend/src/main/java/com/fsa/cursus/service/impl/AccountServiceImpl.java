@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -91,5 +92,10 @@ public class AccountServiceImpl implements AccountService {
   @Override
   public Course checkCourseIntoCart(Long accountId, Long courseId) {
     return accountRepository.checkCourseIntoCart(accountId, courseId);
+  }
+
+  @Override
+  public List<Course> readAllCourseFromAccount(Long accountId) {
+    return accountRepository.readAllCourseFromAccount(accountId);
   }
 }
