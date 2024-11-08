@@ -68,6 +68,14 @@
                   <th>Status</th>
                   <td th:text="${lesson.status ? 'Active' : 'Inactive'}"></td>
                 </tr>
+                <tr>
+                  <th>Created Date</th>
+                  <td th:text="${lesson.createdAtDateTime}"></td>
+                </tr>
+                <tr>
+                  <th>Updated Date</th>
+                  <td th:text="${lesson.updatedAtDateTime}"></td>
+                </tr>
                 </tbody>
               </table>
               <div class="form-group mt-3">

@@ -16,5 +16,8 @@ public class LessonRequest implements Serializable {
     private int duration;
     private boolean status;
 
+    private long createAt;
+    private long updateAt;
+
     private Long chapterId;
 }

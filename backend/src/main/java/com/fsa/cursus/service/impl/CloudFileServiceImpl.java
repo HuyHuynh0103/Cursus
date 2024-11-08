@@ -32,4 +32,20 @@ public class CloudFileServiceImpl implements FileService {
             return null;
         }
     }
+
+    @Override
+    public String uploadVideoFile(MultipartFile file) {
+        try {
+            if (file.isEmpty()) {
+                return null; // Or throw an exception (optional)
+            }
+
+            Map<String, Object> options = Map.of("resource_type", "video");
+            Map<String, String> data = cloudinary.uploader().upload(file.getBytes(), options);
+            return data.getOrDefault("url", "").toString();
+        } catch (IOException io) {
+            io.printStackTrace();
+            return null;
+        }
+    }
 }

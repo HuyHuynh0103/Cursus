@@ -17,4 +17,7 @@ public class LessonResponse implements Serializable {
     private int duration;
     private boolean status;
 
+    private long createdAt;
+    private long updatedAt;
+
 }

@@ -4,7 +4,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></title>
+  <title th:text="${isUpdate != null && isUpdate ? 'Update Lesson' : 'Add Lesson'}"></title>
 </head>
 
 <body>
@@ -14,13 +14,14 @@
     <div class="container-fluid">
       <div class="row mb-2">
         <div class="col-sm-6">
-          <h1 th:text="${isUpdate ? 'Update Lesson' : 'Add New Lesson'}"></h1>
+          <h1 th:text="${isUpdate != null && isUpdate ? 'Update Lesson' : 'Add New Lesson'}"></h1>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-right">
             <li class="breadcrumb-item"><a href="/">Home</a></li>
-<!--            <li class="breadcrumb-item"><a href="/lesson/list">Lesson List</a></li>-->
-            <li class="breadcrumb-item active" th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></li>
+            <li class="breadcrumb-item"><a href="/lesson/list">Lesson List</a></li>
+            <li class="breadcrumb-item active"
+                th:text="${isUpdate != null && isUpdate ? 'Update Lesson' : 'Add Lesson'}"></li>
           </ol>
         </div>
       </div>
@@ -34,12 +35,12 @@
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title" th:text="${isUpdate ? 'Update Lesson' : 'Add Lesson'}"></h3>
+              <h3 class="card-title" th:text="${isUpdate != null && isUpdate ? 'Update Lesson' : 'Add Lesson'}"></h3>
             </div>
             <div class="card-body">
               <form th:action="@{'/lesson/save'(chapterId=${chapterId})}" method="post" th:object="${lesson}">
-                <input type="hidden" th:field="*{lessonId}" th:value="${lesson.lessonId != null ? lesson.lessonId : 0}">
-                <input type="hidden" th:field="*{chapterId}" th:value="${chapterId}"/>
+                <input type="hidden" th:field="*{lessonId}">
+                <input type="hidden" th:field="*{chapterId}" th:value="${chapterId}">
 
                 <!-- Lesson Title -->
                 <div class="form-group">
@@ -80,21 +81,34 @@
                 </div>
 
                 <!-- Status -->
-                <div class="form-group">
-                  <label for="lessonStatus">Status</label>
-                  <select class="form-control" id="lessonStatus" th:field="*{status}">
-                    <option value="true" th:selected="${lesson.status}">Active</option>
-                    <option value="false" th:selected="${!lesson.status}">Inactive</option>
-                  </select>
+                <div class="form-group row">
+                  <label class="col-sm-3 col-form-label">Status
+                    <span style="color: red;">*</span>
+                  </label>
+                  <div class="col-sm-9 d-flex align-items-center">
+                    <div class="custom-control custom-switch">
+                      <input type="checkbox" class="custom-control-input" id="customSwitchStatus"
+                             name="status" th:field="*{status}"
+                             value="true"
+                             th:checked="${lesson.status}"
+                             onchange="toggleStatusColor(this)">
+                      <label class="custom-control-label" for="customSwitchStatus" id="statusLabel">Active</label>
+                    </div>
+                    <div th:if="${#fields.hasErrors('status')}" class="text-danger mt-2">
+                      <span th:errors="*{status}">Status Error</span>
+                    </div>
+                  </div>
                 </div>
 
 
                 <!-- Submit and Cancel buttons -->
                 <div class="form-group">
-                  <button type="submit" class="btn btn-primary">SAVE</button>
-                  <a class="btn btn-secondary" th:href="@{'/lesson/list?chapterId=' + ${chapterId}}">Back to List</a>
+                  <button type="submit" class="btn btn-primary">Save</button>
+                  <a class="btn btn-secondary" th:href="@{/lesson/list(chapterId=${lesson.chapterId}}">Cancel</a>
                 </div>
+
               </form>
+
             </div>
           </div>
         </div>

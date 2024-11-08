@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import org.example.frontend.model.request.LessonRequest;
 import org.example.frontend.model.response.*;
 import org.example.frontend.service.ChapterService;
+import org.example.frontend.service.CourseService;
 import org.example.frontend.service.LessonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -11,6 +12,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -25,10 +30,14 @@ public class LessonController {
     @Autowired
     private ChapterService chapterService;
 
+    @Autowired
+    private CourseService courseService;
+
     @GetMapping(value = "/list")
     public String getAllLessons(
             Model model,
             @RequestParam Long chapterId,
+            @RequestParam(required = false) Long courseId,
             @RequestParam(defaultValue = "1") Integer currentPage,
             @RequestParam(defaultValue = "10") Integer size,
             HttpSession session) {
@@ -38,6 +47,7 @@ public class LessonController {
                 return "redirect:/login";
             }
 
+            // Fetch chapter details
             ApiResponse<ChapterResponse> chapterResponse = chapterService.fetchChapterDetails(chapterId, userLogin.getAccessToken());
             if (chapterResponse != null && chapterResponse.getPayload() != null) {
                 model.addAttribute("chapter", chapterResponse.getPayload());
@@ -64,9 +74,6 @@ public class LessonController {
             model.addAttribute("size", size);
 
 
-//            // Add a new, empty Lesson object to avoid Thymeleaf errors
-//            model.addAttribute("lesson", new LessonResponse());
-
             return "lesson-list";
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -86,6 +93,23 @@ public class LessonController {
 
             ApiResponse<LessonResponse> apiResponse = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
             if (apiResponse != null) {
+
+                // Process and format createdAt timestamp
+                Long createdAtTimestamp = apiResponse.getPayload().getCreatedAt();
+                if (createdAtTimestamp != null) {
+                    LocalDateTime createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdAtTimestamp), ZoneId.systemDefault());
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    apiResponse.getPayload().setCreatedAtDateTime(createdAt.format(formatter)); // Set formatted string
+                }
+
+                // Process and format updatedAt timestamp
+                Long updatedAtTimestamp = apiResponse.getPayload().getUpdatedAt();
+                if (updatedAtTimestamp != null) {
+                    LocalDateTime updatedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAtTimestamp), ZoneId.systemDefault());
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    apiResponse.getPayload().setUpdatedAtDateTime(updatedAt.format(formatter)); // Set formatted string
+                }
+
                 model.addAttribute("lesson", apiResponse.getPayload());
                 model.addAttribute("chapterId", apiResponse.getPayload().getChapterId());  // Add chapterId to model
 
@@ -102,10 +126,9 @@ public class LessonController {
 
     // Display lesson creation form
     @GetMapping("/create")
-    public String createLesson(
-                                Model model,
-                                @RequestParam("chapterId") Long chapterId,
-                                HttpSession session) {
+    public String createLesson(Model model,
+                               @RequestParam("chapterId") Long chapterId,
+                               HttpSession session) {
         try {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
@@ -114,6 +137,7 @@ public class LessonController {
 
             // Tạo một Lesson mới và gán vào chapterId
             LessonResponse lessonResponse = new LessonResponse();
+            lessonResponse.setLessonId(0L);
 
             lessonResponse.setChapterId(chapterId);
             model.addAttribute("lesson", lessonResponse);
@@ -136,6 +160,9 @@ public class LessonController {
 
         ApiResponse<LessonResponse> response = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
         if (response != null && response.getPayload() != null) {
+
+            LessonResponse lesson = response.getPayload();
+
             model.addAttribute("lesson", response.getPayload());
             model.addAttribute("isUpdate", true);
             model.addAttribute("chapterId", response.getPayload().getChapterId());
@@ -168,7 +195,7 @@ public class LessonController {
             }
 
             if (lessonRequest.getLessonId() != null) {
-                lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
+                lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
                 lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
@@ -184,16 +211,4 @@ public class LessonController {
         return "redirect:/lesson/list?chapterId=" + chapterId;
     }
 
-
-
-    @DeleteMapping("/delete/{lessonId}")
-    public String deleteLesson(@PathVariable Long lessonId, @RequestParam("chapterId") Long chapterId, Model model, HttpSession session) {
-        AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-        if (userLogin == null) {
-            return "redirect:/login";
-        }
-
-        lessonService.deleteLesson(lessonId, userLogin.getAccessToken());
-        return "redirect:/lesson/list?chapterId=" + chapterId;
-    }
 }
