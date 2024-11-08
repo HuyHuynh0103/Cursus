@@ -8,7 +8,6 @@
 </head>
 
 <body>
-
 <div layout:fragment="content">
     <!-- Content Header (Page header) -->
     <section class="content-header">
@@ -40,30 +39,88 @@
                                 th:text="${isUpdate ? 'Update Account Information' : 'Account Information'}"></h3>
                         </div>
                         <form th:action="${isUpdate ? '/account/update/' + account.accountId : '/account/save'}"
-                              method="post"
-                              th:object="${account}"
-                              enctype="multipart/form-data">
+                              method="post" th:object="${account}" enctype="multipart/form-data">
                             <div class="card-body">
+                                <div class="form-group row">
+                                    <label for="fullName" class="col-sm-3 col-form-label">Full Name
+                                        <span style="color: red;">*</span>
+                                    </label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" id="fullName"
+                                               placeholder="Enter full name"
+                                               th:field="*{fullName}"
+                                               th:classappend="${fullNameError} ? 'is-invalid' : ''" required>
+
+                                        <!-- Thông báo lỗi -->
+                                        <div th:if="${fullNameError}" class="text-danger" style="font-size: 13px;">
+                                            <span th:text="${fullNameError}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Email Field -->
                                 <div class="form-group row">
                                     <label for="email" class="col-sm-3 col-form-label">
                                         Email <span style="color: red;">*</span>
                                     </label>
-
                                     <div class="col-sm-9">
-                                        <input type="email" class="form-control"
-                                               id="email" placeholder="Enter email"
-                                               th:field="*{email}"
-                                               th:classappend="${emailError} ? 'is-invalid' : ''" required>
-
-                                        <!-- Error message with enhanced styling -->
-                                        <div th:if="${emailError}"
-                                             class="error-message text-danger">
-                                            <span th:text="${emailError}"
-                                                  style="font-size: 13px; margin-top: 4px;"></span>
+                                        <input type="email" class="form-control" id="email" placeholder="Enter email"
+                                               th:field="*{email}" th:classappend="${emailError} ? 'is-invalid' : ''"
+                                               required>
+                                        <div th:if="${emailError}" class="text-danger" style="font-size: 13px;">
+                                            <span th:text="${emailError}"></span>
                                         </div>
                                     </div>
                                 </div>
 
+                                <!-- Username Field -->
+                                <div class="form-group row">
+                                    <label for="username" class="col-sm-3 col-form-label">Username <span
+                                            style="color: red;">*</span></label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" id="username"
+                                               placeholder="Enter username"
+                                               th:field="*{username}"
+                                               th:classappend="${usernameError} ? 'is-invalid' : ''" required>
+                                        <div th:if="${usernameError}" class="text-danger" style="font-size: 13px;">
+                                            <span th:text="${usernameError}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Password Field (Visible on Create Only) -->
+                                <div class="form-group row" th:if="${!isUpdate}">
+                                    <label for="password" class="col-sm-3 col-form-label">Password <span
+                                            style="color: red;">*</span></label>
+                                    <div class="col-sm-9">
+                                        <input type="password" class="form-control" id="password"
+                                               placeholder="Enter password"
+                                               th:field="*{password}" required
+                                               th:classappend="${passwordError} ? 'is-invalid' : ''">
+                                        <div th:if="${passwordError}" class="text-danger" style="font-size: 13px;">
+                                            <span th:text="${passwordError}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Role Field -->
+                                <div class="form-group row">
+                                    <label for="role" class="col-sm-3 col-form-label">Role <span
+                                            style="color: red;">*</span></label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" id="role" th:field="*{role}" required>
+                                            <option value="">Select Role</option>
+                                            <option value="ADMIN">Admin</option>
+                                            <option value="INSTRUCTOR">Instructor</option>
+                                            <option value="STUDENT">Student</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('role')}" class="text-danger"
+                                             style="font-size: 13px;">
+                                            <span th:errors="*{role}"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Image Upload with Preview -->
                                 <div class="form-group row">
                                     <label for="customFile" class="col-sm-3 col-form-label">Image</label>
                                     <div class="col-sm-9">
@@ -76,95 +133,30 @@
                                             <img id="imagePreview"
                                                  th:src="${isUpdate ? (account.avatar ?: '/img/no-img-available.jpg') : '/img/no-img-available.jpg'}"
                                                  alt="Image Preview"
-                                                 th:style="'display: ' + (isUpdate ? 'block' : 'none') + '; width: 100px; height: 100px;'">
+                                                 style="display: block; width: 100px; height: 100px;">
                                         </div>
                                     </div>
                                 </div>
 
+                                <!-- Status Toggle -->
                                 <div class="form-group row">
-                                    <label for="username" class="col-sm-3 col-form-label">Username
-                                        <span style="color: red;">*</span>
-                                    </label>
-                                    <div class="col-sm-9">
-                                        <input type="text" class="form-control"
-                                               id="username" placeholder="Enter username"
-                                               th:field="*{username}"
-                                               th:classappend="${usernameError} ? 'is-invalid' : ''" required>
-
-                                        <!-- Enhanced error message display -->
-                                        <div th:if="${usernameError}"
-                                             class="error-message text-danger">
-                                            <span th:text="${usernameError}"
-                                                  style="font-size: 13px; margin-top: 4px;"></span>
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="form-group row" th:if="${!isUpdate}">
-                                    <label for="password" class="col-sm-3 col-form-label">Password
-                                        <span style="color: red;">*</span>
-                                    </label>
-                                    <div class="col-sm-9">
-                                        <input type="password" class="form-control" id="password"
-                                               placeholder="Enter password"
-                                               th:field="*{password}" required>
-                                        <div th:if="${#fields.hasErrors('password')}" class="text-danger">
-                                            <span th:errors="*{password}">Password Error</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row">
-                                    <label for="fullName" class="col-sm-3 col-form-label">Full Name
-                                        <span style="color: red;">*</span>
-                                    </label>
-                                    <div class="col-sm-9">
-                                        <input type="text" class="form-control" id="fullName"
-                                               placeholder="Enter full name"
-                                               th:field="*{fullName}" required>
-                                        <div th:if="${#fields.hasErrors('fullName')}" class="text-danger">
-                                            <span th:errors="*{fullName}">Full Name Error</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row">
-                                    <label for="role" class="col-sm-3 col-form-label">Role
-                                        <span style="color: red;">*</span>
-                                    </label>
-                                    <div class="col-sm-9">
-                                        <select class="form-control" id="role" th:field="*{role}" required>
-                                            <option value="">Select Role</option>
-                                            <option value="ADMIN">Admin</option>
-                                            <option value="INSTRUCTOR">Instructor</option>
-                                            <option value="STUDENT">Student</option>
-                                        </select>
-                                        <div th:if="${#fields.hasErrors('role')}" class="text-danger">
-                                            <span th:errors="*{role}">Role Error</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row">
-                                    <label class="col-sm-3 col-form-label">Status
-                                        <span style="color: red;">*</span>
-                                    </label>
+                                    <label class="col-sm-3 col-form-label">Status <span
+                                            style="color: red;">*</span></label>
                                     <div class="col-sm-9 d-flex align-items-center">
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="customSwitchStatus"
-                                                   name="status" th:field="*{status}"
-                                                   value="true"
+                                                   name="status" th:field="*{status}" value="true"
                                                    th:checked="${account.status}">
                                             <label class="custom-control-label" for="customSwitchStatus">Active</label>
                                         </div>
-                                        <div th:if="${#fields.hasErrors('status')}" class="text-danger mt-2">
-                                            <span th:errors="*{status}">Status Error</span>
+                                        <div th:if="${#fields.hasErrors('status')}" class="text-danger mt-2"
+                                             style="font-size: 13px;">
+                                            <span th:errors="*{status}"></span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Display createdAt and updatedAt if isUpdate is true -->
+                                <!-- Created/Updated At Fields (For Update Only) -->
                                 <div th:if="${isUpdate}">
                                     <div class="form-group row">
                                         <label class="col-sm-3 col-form-label">Created At</label>
@@ -195,3 +187,4 @@
 </div>
 </body>
 </html>
+

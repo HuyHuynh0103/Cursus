@@ -76,25 +76,35 @@ public class AccountController {
             return "redirect:/login";
         }
 
+        // Attach file to the account request
         account.setFile(file);
+
+        // Call backend service method to add account
         ApiResponse apiResponse = accountService.addAccount(account, userLogin.getAccessToken());
 
-        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getStatusCode() == 200) {
+        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
+            // Redirect to account list with success message if the account was created successfully
             return "redirect:/account/list?msg=account-add-success";
         } else if (apiResponse != null) {
-            // Handle multiple field errors
+            // Handle field errors returned in the metadata
             Map<String, String> errors = apiResponse.getMetadata();
             if (errors != null) {
                 model.addAttribute("usernameError", errors.get("username"));
                 model.addAttribute("emailError", errors.get("email"));
+                model.addAttribute("fullNameError", errors.get("fullName"));
+                model.addAttribute("passwordError", errors.get("password"));
+                model.addAttribute("roleError", errors.get("role"));
             }
 
+            // Add the account and isUpdate attributes to the model
             model.addAttribute("account", account);
             model.addAttribute("isUpdate", false);
             return "account-update";
         } else {
+            // If API response is null or unsuccessful, return to the form with error messages
             model.addAttribute("account", account);
             model.addAttribute("isUpdate", false);
+            model.addAttribute("errorMessage", "An unexpected error occurred. Please try again.");
             return "account-update";
         }
     }
@@ -152,38 +162,65 @@ public class AccountController {
             Model model,
             HttpSession session) {
 
+        // Check if the user is not logged in
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
         if (userLogin == null) {
             return "redirect:/login";
         }
 
+        // Set accountId for the account
         account.setAccountId(accountId);
+
+        // If there is a file, set the file for the account
         if (file != null && !file.isEmpty()) {
             account.setFile(file); // Set the file for uploading
         }
 
+        // Call the updateAccount method from the service
         ApiResponse apiResponse = accountService.updateAccount(account, userLogin.getAccessToken());
 
-        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus())) {
+        // Check if the API response is successful and has no errors
+        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
             return "redirect:/account/list?msg=account-update-success";
         } else if (apiResponse != null) {
-            // Extract and display specific error messages
-            Map<String, Object> metadata = apiResponse.getMetadata();
-            String errorField = metadata != null ? (String) metadata.get("field") : null;
-            String errorMessage = apiResponse.getMessage();
+            // Handle errors if present in the metadata from the API
+            Map<String, String> errors = apiResponse.getMetadata();
 
-            if ("username".equals(errorField)) {
-                model.addAttribute("usernameError", errorMessage);
-            } else if ("email".equals(errorField)) {
-                model.addAttribute("emailError", errorMessage);
+            if (errors != null) {
+                // Set error messages to the model
+                model.addAttribute("usernameError", errors.get("username"));
+                model.addAttribute("emailError", errors.get("email"));
+                model.addAttribute("fullNameError", errors.get("fullName"));
+                model.addAttribute("passwordError", errors.get("password"));
+                model.addAttribute("roleError", errors.get("role"));
             }
 
-            model.addAttribute("account", account);
-            model.addAttribute("isUpdate", true);
-            return "account-update";
+            // Ensure the account's timestamp fields are formatted correctly before returning it to the view
+            if (account != null) {
+                Long createdAtTimestamp = account.getCreatedAt();
+                if (createdAtTimestamp != null) {
+                    LocalDateTime createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdAtTimestamp), ZoneId.systemDefault());
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    account.setCreatedAtDateTime(createdAt.format(formatter)); // Set formatted string
+                }
+
+                Long updatedAtTimestamp = account.getUpdatedAt();
+                if (updatedAtTimestamp != null) {
+                    LocalDateTime updatedAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAtTimestamp), ZoneId.systemDefault());
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+                    account.setUpdatedAtDateTime(updatedAt.format(formatter)); // Set formatted string
+                }
+            }
+
+            // Add information to the model to display the form with errors
+            model.addAttribute("account", account);  // Add the original account object back with error messages
+            model.addAttribute("isUpdate", true);    // Indicate that this is an update action
+            return "account-update";  // Return the update form view
         } else {
+            // If the API does not return a response or has an unknown error
             model.addAttribute("account", account);
             model.addAttribute("isUpdate", true);
+            model.addAttribute("errorMessage", "An unexpected error occurred. Please try again.");
             return "account-update";
         }
     }

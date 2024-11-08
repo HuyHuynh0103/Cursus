@@ -23,7 +23,7 @@ public class AccountResponse implements Serializable {
     private MultipartFile file;
     private long createdAt;
     private long updatedAt;
-    private String createdAtDateTime; // dd/MM/yyyy HH:mm:ss
-    private String updatedAtDateTime; // dd/MM/yyyy HH:mm:ss
+    private String createdAtDateTime;
+    private String updatedAtDateTime;
 
 }

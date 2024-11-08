@@ -5,6 +5,7 @@ import com.fsa.cursus.model.mapper.AccountMapper;
 import com.fsa.cursus.model.response.ApiResponse;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -58,42 +60,53 @@ public class AccountController {
     }
 
     @PutMapping("/id/{accountId}")
-    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId,
-                                                     @RequestPart("account") Account account,
-                                                     @RequestPart(value = "file", required = false) MultipartFile file) {
-        Account existingAccount = accountService.getAccountById(accountId);
-        if (existingAccount == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(createApiResponse("Account not found", null));
-        }
+    public ResponseEntity<ApiResponse> updateAccount(@PathVariable Long accountId, @RequestPart("account") @Valid Account account, BindingResult bindingResult, @RequestPart(value = "file", required = false) MultipartFile file) {
 
         Map<String, String> errors = new HashMap<>();
-        if (accountService.findByUsername(account.getUsername()) != null) {
+
+        // Kiểm tra nếu có lỗi validate
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+
+        // Kiểm tra các lỗi tùy chỉnh với email và username trùng lặp
+        Account existingAccount = accountService.getAccountById(accountId);
+        if (existingAccount == null) {
+            errors.put("account", "Account not found");
+        }
+
+        if (accountService.findByUsername(account.getUsername()) != null && !existingAccount.getUsername().equals(account.getUsername())) {
             errors.put("username", "Username already exists");
         }
-        if (accountService.findByEmail(account.getEmail()) != null) {
+        if (accountService.findByEmail(account.getEmail()) != null && !existingAccount.getEmail().equals(account.getEmail())) {
             errors.put("email", "Email already exists");
         }
 
-        // Update the fields of the existing account with new values
+        // Nếu có lỗi, trả về lỗi dưới dạng response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        // Cập nhật các thuộc tính của account hiện có với giá trị mới
         existingAccount.setUsername(account.getUsername());
         existingAccount.setFullName(account.getFullName());
         existingAccount.setRole(account.getRole());
         existingAccount.setStatus(account.isStatus());
         existingAccount.setEmail(account.getEmail());
         existingAccount.setUpdatedAt(System.currentTimeMillis());
-        existingAccount.setCreatedAt(existingAccount.getCreatedAt());
 
-        // Check if the file is provided for the avatar
+        // Xử lý file avatar nếu có
         if (file != null && !file.isEmpty()) {
-            // Upload the file and get the URL
             String fileUrl = fileService.uploadFile(file);
             if (fileUrl == null) {
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(createApiResponse("File upload failed", null));
             }
-            // Set the new avatar URL
             existingAccount.setAvatar(fileUrl);
         }
 
+        // Lưu lại account đã được cập nhật
         Account updatedAccount = accountService.saveOrUpdate(existingAccount);
         ApiResponse response = createApiResponse("Account updated successfully", accountMapper.convertToDTO(updatedAccount));
 
@@ -101,12 +114,16 @@ public class AccountController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse> createAccount(
-            @RequestPart("account") Account account,
-            @RequestPart(value = "file", required = false) MultipartFile file) {
+    public ResponseEntity<ApiResponse> createAccount(@Valid @RequestPart("account") Account account, BindingResult bindingResult, @RequestPart(value = "file", required = false) MultipartFile file) {
 
         Map<String, String> errors = new HashMap<>();
 
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+
+        // Custom validations for unique fields
         if (accountService.findByUsername(account.getUsername()) != null) {
             errors.put("username", "Username already exists");
         }
@@ -114,12 +131,14 @@ public class AccountController {
             errors.put("email", "Email already exists");
         }
 
+        // If there are validation errors, return them in the response
         if (!errors.isEmpty()) {
             ApiResponse response = createApiResponse("Validation errors", null);
-            response.setMetadata(errors); // Pass the error map to metadata
+            response.setMetadata(errors);
             return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
         }
 
+        // Handle file upload if provided
         if (file != null) {
             String fileUrl = fileService.uploadFile(file);
             account.setAvatar(fileUrl);
@@ -127,6 +146,7 @@ public class AccountController {
             account.setAvatar(null);
         }
 
+        // Encode and save account
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         Account savedAccount = accountService.saveOrUpdate(account);
         return ResponseEntity.ok(createApiResponse("Account created successfully", accountMapper.convertToDTO(savedAccount)));

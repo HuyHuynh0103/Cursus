@@ -1,12 +1,19 @@
 package com.fsa.cursus.model.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.web.multipart.MultipartFile;
+import lombok.ToString;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -26,46 +33,62 @@ public class Account implements Serializable {
     @Column(name = "account_id")
     private Long accountId;
 
-    @Column(name = "email", unique = true)
+    @Email(message = "Invalid email format")
+    @NotBlank(message = "Email is required")
+    @Size(max = 100, message = "Email must be less than 100 characters")
+    @Column(name = "email", unique = true, nullable = false, length = 100)
     private String email;
 
-    @Column(name = "username", unique = true)
+    @NotBlank(message = "Username is required")
+    @Size(min = 3, max = 20, message = "Username must be between 3 and 20 characters")
+    @Pattern(regexp = "^[^\\s]+$", message = "Username cannot contain whitespace")
+    @Column(name = "username", unique = true, nullable = false, length = 20)
     private String username;
 
-    @Column(name = "full_name")
+    @NotBlank(message = "Full name is required")
+    @Size(max = 50, message = "Full name must be less than 50 characters")
+    @Pattern(regexp = "^[^\\s].*[^\\s]$", message = "Full name cannot start or end with whitespace")
+    @Column(name = "full_name", nullable = false, length = 50)
     private String fullName;
 
-    @Column(name = "password", nullable = false)
+    @Size(min = 8, max = 100, message = "Password must be at least 8 characters and less than 100 characters")
+    @Pattern(regexp = "^[^\\s]+$", message = "Password cannot contain whitespace")
+    @Column(name = "password", nullable = false, length = 100)
     private String password;
 
-    @Column(name = "role", nullable = false)
+    @NotBlank(message = "Role is required")
+    @Pattern(regexp = "^[A-Za-z]+$", message = "Role should only contain alphabetic characters")
+    @Column(name = "role", nullable = false, length = 30)
     private String role;
 
-    @Column(name = "status")
-    private boolean status;
+    @NotNull(message = "Status is required")
+    @Column(name = "status", nullable = false)
+    private boolean status = true;
 
+    @Size(max = 255, message = "Avatar URL must be less than 255 characters")
     @Column(name = "avatar")
     private String avatar;
 
     @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     private Set<Feedback> feedbacks = new HashSet<>();
 
-    @Column(name = "reset_token")
+    @Size(max = 255, message = "Reset token must be less than 255 characters")
+    @Column(name = "reset_token", unique = true)
     private String resetToken;
 
     @Column(name = "reset_token_expiration")
     private Long resetTokenExpiration;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", nullable = false, updatable = false)
     private long createdAt = System.currentTimeMillis();
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private long updatedAt = System.currentTimeMillis();
+
+    @ManyToMany(mappedBy = "accountSet")
+    private Set<Course> courseSet = new HashSet<>();
 
     public Account(Long accountId) {
         this.accountId = accountId;
     }
-
-    @ManyToMany(mappedBy = "accountSet")
-    private Set<Course> courseSet;
 }
