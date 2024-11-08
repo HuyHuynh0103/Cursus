@@ -9,7 +9,7 @@ import java.util.Set;
 
 @Getter
 @Setter
-public class CourseAccountResponse {
+public class CourseAccountResponse implements Serializable {
 
   private long courseId;
   private long accountId;
