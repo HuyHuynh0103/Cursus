@@ -2,6 +2,8 @@ package com.fsa.cursus.service.impl;
 
 import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Course;
+import com.fsa.cursus.model.response.CourseAccountResponse;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
@@ -80,4 +82,14 @@ public class AccountServiceImpl implements AccountService {
     public Account findByResetToken(String resetToken) {
         return accountRepository.findByResetToken(resetToken).orElse(null);
     }
+
+    @Override
+    public void insertCourseIntoCart(Long accountId, Long courseId) {
+      accountRepository.insertCourseIntoCart(accountId, courseId);
+    }
+
+  @Override
+  public Course checkCourseIntoCart(Long accountId, Long courseId) {
+    return accountRepository.checkCourseIntoCart(accountId, courseId);
+  }
 }

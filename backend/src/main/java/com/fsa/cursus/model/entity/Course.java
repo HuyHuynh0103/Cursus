@@ -75,6 +75,13 @@ public class Course implements Serializable {
   )
   private Set<Category> categorySet;
 
+  @ManyToMany
+  @JoinTable(name = "course_account",
+    joinColumns = @JoinColumn(name = "course_id"),
+    inverseJoinColumns = @JoinColumn(name = "account_id", referencedColumnName = "account_id")
+  )
+  private Set<Account> accountSet;
+
 
   public Course(Long courseId) {
     this.courseId = courseId;

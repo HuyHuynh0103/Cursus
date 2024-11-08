@@ -2,6 +2,8 @@ package com.fsa.cursus.service;
 
 
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Course;
+import com.fsa.cursus.model.response.CourseAccountResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -16,5 +18,7 @@ public interface AccountService {
     void resetPassword(String email);
     Account findByResetToken(String resetToken);
 
+    void insertCourseIntoCart(Long accountId, Long courseId);
+    Course checkCourseIntoCart(Long accountId, Long courseId);
 }
 
