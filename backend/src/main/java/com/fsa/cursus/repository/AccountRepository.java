@@ -16,19 +16,26 @@ import java.util.Optional;
 @Repository
 public interface AccountRepository extends JpaRepository<Account, Long> {
 
-    Optional<Account> findByUsername(String username);
-    Optional<Account> findByEmail(String email);
-    Optional<Account> findByResetToken(String resetToken);
+  Optional<Account> findByUsername(String username);
 
-    @Modifying
-    @Transactional
-    @Query(value = "INSERT INTO course_account (course_id, account_id) VALUES (:courseId, :accountId)", nativeQuery = true)
-    void insertCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
+  Optional<Account> findByEmail(String email);
 
-    @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE c.courseId = :courseId AND a.accountId = :accountId")
-    Course checkCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
+  Optional<Account> findByResetToken(String resetToken);
 
-    @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE a.accountId = :accountId")
-    List<Course> readAllCourseFromAccount(@Param("accountId") Long accountId);
+  @Modifying
+  @Transactional
+  @Query(value = "INSERT INTO course_account (course_id, account_id) VALUES (:courseId, :accountId)", nativeQuery = true)
+  void insertCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
+
+  @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE c.courseId = :courseId AND a.accountId = :accountId")
+  Course checkCourseIntoCart(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
+
+  @Query("SELECT c FROM Course c JOIN c.accountSet a WHERE a.accountId = :accountId")
+  List<Course> readAllCourseFromAccount(@Param("accountId") Long accountId);
+
+  @Modifying
+  @Transactional
+  @Query(value = "DELETE FROM course_account WHERE course_id = :courseId AND account_id = :accountId", nativeQuery = true)
+  void deleteCourseAccount(@Param("accountId") Long accountId, @Param("courseId") Long courseId);
 }
 
