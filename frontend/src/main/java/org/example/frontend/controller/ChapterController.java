@@ -198,7 +198,7 @@ public class ChapterController {
             }
 
             if (chapterRequest.getChapterId() != null) {
-                chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
+                chapterService.updateChapter(chapterRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
                 chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
@@ -213,6 +213,5 @@ public class ChapterController {
 
         return "redirect:/chapter/list?courseId=" + courseId;
     }
-
 
 }

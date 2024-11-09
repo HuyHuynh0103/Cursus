@@ -195,7 +195,7 @@ public class LessonController {
             }
 
             if (lessonRequest.getLessonId() != null) {
-                lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
+                lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
                 lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
