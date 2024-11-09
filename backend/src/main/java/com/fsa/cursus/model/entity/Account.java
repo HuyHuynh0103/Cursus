@@ -88,6 +88,9 @@ public class Account implements Serializable {
     @ManyToMany(mappedBy = "accountSet")
     private Set<Course> courseSet = new HashSet<>();
 
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private Set<Cart> cartSet = new HashSet<>();
+
     public Account(Long accountId) {
         this.accountId = accountId;
     }

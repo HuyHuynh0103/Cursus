@@ -6,7 +6,9 @@ import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -40,5 +42,4 @@ public class Chapter implements Serializable {
 
   @OneToMany(mappedBy = "chapter", fetch = FetchType.LAZY, orphanRemoval = true)
   private List<Lesson> lessons = new ArrayList<>();  // Một chương có nhiều bài học
-
 }
