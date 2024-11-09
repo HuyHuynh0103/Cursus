@@ -1,12 +1,15 @@
 package com.fsa.cursus.controller;
 
 import com.fsa.cursus.model.entity.Account;
+import com.fsa.cursus.model.entity.Cart;
 import com.fsa.cursus.model.entity.Category;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.mapper.AccountMapper;
 import com.fsa.cursus.model.response.*;
 import com.fsa.cursus.repository.AccountRepository;
+import com.fsa.cursus.repository.CartRepository;
 import com.fsa.cursus.service.AccountService;
+import com.fsa.cursus.service.CartService;
 import com.fsa.cursus.service.CourseService;
 import com.fsa.cursus.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,10 +25,10 @@ import java.util.*;
 public class CartController {
 
   /*
-  *
-  * Injections
-  *
-  * */
+   *
+   * Injections
+   *
+   * */
   @Autowired
   private AccountService accountService;
 
@@ -44,11 +47,14 @@ public class CartController {
   @Autowired
   private CourseService courseService;
 
+  @Autowired
+  private CartService cartService;
+
   /*
-  *
-  * API methods
-  *
-  * */
+   *
+   * API methods
+   *
+   * */
   @PostMapping("/add-to-cart")
   public ResponseEntity<ApiResponse> insertCourseIntoCart(@RequestParam Long accountId, @RequestParam Long courseId) {
     accountService.insertCourseIntoCart(accountId, courseId);
@@ -110,7 +116,7 @@ public class CartController {
         // adding categories set
         Set<Category> categories = c.getCategorySet();
         Set<CategoryResponse> categoriesResponse = new HashSet<>();
-        for (Category category : categories){
+        for (Category category : categories) {
           CategoryResponse categoryResponse = new CategoryResponse();
           categoryResponse.setCategoryId(category.getCategoryId());
           categoryResponse.setCategoryName(category.getCategoryName());
@@ -129,7 +135,7 @@ public class CartController {
   }
 
   @PostMapping("/delete-course-in-cart")
-  public  ResponseEntity<ApiResponse> deleteCourseFromCart(@RequestParam Long accountId, @RequestParam Long courseId) {
+  public ResponseEntity<ApiResponse> deleteCourseFromCart(@RequestParam Long accountId, @RequestParam Long courseId) {
     ApiResponse apiResponse = new ApiResponse();
 
     accountService.deleteCourseIntoCart(accountId, courseId);
@@ -138,11 +144,25 @@ public class CartController {
     return new ResponseEntity<>(apiResponse, HttpStatus.OK);
   }
 
+  @PostMapping("/save-cart")
+  public ResponseEntity<CartSavedResponse> saveCart(@RequestBody Cart cart) {
+    Cart cartSaved = cartService.saveCart(cart);
+
+    CartSavedResponse cartSavedResponse = new CartSavedResponse();
+    cartSavedResponse.setAccountId(cartSaved.getAccount().getAccountId());
+    cartSavedResponse.setCartId(cartSaved.getCartId());
+    cartSavedResponse.setTotalItem(cartSaved.getTotalItem());
+    cartSavedResponse.setTotalPrice(cartSaved.getTotalPrice());
+    cartSavedResponse.setCreatedAt(cartSaved.getCreatedAt());
+
+    return new ResponseEntity<>(cartSavedResponse, HttpStatus.OK);  
+  }
+
   /*
-  *
-  * Other sub funcs
-  *
-  * */
+   *
+   * Other sub funcs
+   *
+   * */
   private ApiResponse createApiResponse(String message, Object data) {
 
     ApiResponse response = new ApiResponse();
