@@ -24,7 +24,7 @@ public class Chapter implements Serializable {
   @Column(name = "title", nullable = false, length = 100)
   private String title;
 
-  @Column(name = "description", length = 500)
+  @Column(name = "description", columnDefinition = "MEDIUMTEXT")
   private String description;
 
   @Column(name = "status", nullable = false)

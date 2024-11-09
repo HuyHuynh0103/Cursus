@@ -29,7 +29,7 @@ public class LessonMapper {
         lessonResponse.setDuration(lesson.getDuration());
         lessonResponse.setStatus(lesson.isStatus());
         lessonResponse.setCreatedAt(lesson.getCreatedAt());
-        lessonResponse.setCreatedAt(lesson.getUpdatedAt());
+        lessonResponse.setUpdatedAt(lesson.getUpdatedAt());
 
         lessonResponse.setChapterId(lesson.getChapter().getChapterId());
 

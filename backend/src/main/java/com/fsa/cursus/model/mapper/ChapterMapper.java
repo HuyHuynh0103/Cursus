@@ -24,7 +24,7 @@ public class ChapterMapper {
         chapterResponse.setDescription(chapter.getDescription());
         chapterResponse.setStatus(chapter.isStatus());
         chapterResponse.setCreatedAt(chapter.getCreatedAt());
-        chapterResponse.setCreatedAt(chapter.getUpdatedAt());
+        chapterResponse.setUpdatedAt(chapter.getUpdatedAt());
 
         chapterResponse.setCourseId(chapter.getCourse().getCourseId());
 
