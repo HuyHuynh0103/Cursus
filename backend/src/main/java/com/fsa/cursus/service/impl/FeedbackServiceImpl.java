@@ -1,4 +1,5 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
+
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.entity.Feedback;

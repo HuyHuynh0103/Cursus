@@ -1,4 +1,5 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
+
 import com.fsa.cursus.model.entity.Cart;
 import com.fsa.cursus.repository.CartRepository;
 import com.fsa.cursus.service.CartService;
