@@ -1,21 +1,17 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 
 
 import com.fsa.cursus.exception.DataNotFoundException;
 import com.fsa.cursus.model.entity.Chapter;
 import com.fsa.cursus.model.entity.Lesson;
-import com.fsa.cursus.model.request.ChapterRequest;
 import com.fsa.cursus.model.request.LessonRequest;
 import com.fsa.cursus.repository.ChapterRepository;
 import com.fsa.cursus.repository.LessonRepository;
-import com.fsa.cursus.service.ChapterService;
 import com.fsa.cursus.service.LessonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class LessonServiceImpl implements LessonService {
