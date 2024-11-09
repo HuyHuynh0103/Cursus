@@ -24,5 +24,7 @@ public interface AccountService {
     Course checkCourseIntoCart(Long accountId, Long courseId);
 
     List<Course> readAllCourseFromAccount(Long accountId);
+
+    void deleteCourseIntoCart(Long accountId, Long courseId);
 }
 

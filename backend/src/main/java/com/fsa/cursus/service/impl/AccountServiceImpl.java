@@ -5,6 +5,7 @@ import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.response.CourseAccountResponse;
 import com.fsa.cursus.repository.AccountRepository;
+import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +15,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import javax.swing.text.html.Option;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -26,9 +30,11 @@ public class AccountServiceImpl implements AccountService {
     @Autowired
     @Qualifier("cloudFileService")
     private FileService fileService;
+  @Autowired
+  private CourseRepository courseRepository;
 
 
-    public AccountServiceImpl(AccountRepository accountRepository, MailHandler mailHandler) {
+  public AccountServiceImpl(AccountRepository accountRepository, MailHandler mailHandler) {
         this.accountRepository = accountRepository;
         this.mailHandler = mailHandler;
     }
@@ -97,5 +103,17 @@ public class AccountServiceImpl implements AccountService {
   @Override
   public List<Course> readAllCourseFromAccount(Long accountId) {
     return accountRepository.readAllCourseFromAccount(accountId);
+  }
+
+  @Override
+  @Transactional
+  public void deleteCourseIntoCart(Long accountId, Long courseId) {
+    Optional<Account> account = accountRepository.findById(accountId);
+
+    if (account.isPresent()) {
+      accountRepository.deleteCourseAccount(accountId, courseId);
+    }
+
+//    accountRepository.deleteCourseAccount(accountId, courseId);
   }
 }

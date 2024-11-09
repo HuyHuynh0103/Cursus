@@ -7,6 +7,7 @@ import com.fsa.cursus.model.mapper.AccountMapper;
 import com.fsa.cursus.model.response.*;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.service.AccountService;
+import com.fsa.cursus.service.CourseService;
 import com.fsa.cursus.service.FileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,6 +40,9 @@ public class CartController {
 
   @Autowired
   private AccountRepository accountRepository;
+
+  @Autowired
+  private CourseService courseService;
 
   /*
   *
@@ -124,12 +128,23 @@ public class CartController {
     return new ResponseEntity<>(apiResponse, HttpStatus.OK);
   }
 
+  @PostMapping("/delete-course-in-cart")
+  public  ResponseEntity<ApiResponse> deleteCourseFromCart(@RequestParam Long accountId, @RequestParam Long courseId) {
+    ApiResponse apiResponse = new ApiResponse();
+
+    accountService.deleteCourseIntoCart(accountId, courseId);
+    apiResponse.ok("The course was deleted", HttpStatus.OK);
+
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
   /*
   *
   * Other sub funcs
   *
   * */
   private ApiResponse createApiResponse(String message, Object data) {
+
     ApiResponse response = new ApiResponse();
     response.ok(message, data);
     return response;
