@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Category;
@@ -7,8 +7,6 @@ import com.fsa.cursus.model.request.CourseRequest;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CategoryRepository;
 import com.fsa.cursus.repository.CourseRepository;
-import com.fsa.cursus.service.AccountService;
-import com.fsa.cursus.service.CategoryService;
 import com.fsa.cursus.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

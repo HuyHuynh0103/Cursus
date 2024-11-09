@@ -1,11 +1,11 @@
 package com.fsa.cursus.service;
 
-
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
 import com.fsa.cursus.model.response.CourseAccountResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 

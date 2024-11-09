@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 
 import com.cloudinary.Cloudinary;
 import com.fsa.cursus.service.FileService;
