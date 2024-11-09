@@ -87,6 +87,39 @@ public class ChapterServiceImpl implements ChapterService {
         }
     }
 
+    // Create a new chapter with access token
+    @Override
+    public ApiResponse<ChapterResponse> createChapter(ChapterRequest chapterRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/chapters/save",
+                HttpMethod.POST,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
+        ).getBody();
+    }
+
+    // Update chapter with access token
+    @Override
+    public ApiResponse<ChapterResponse> updateChapter(ChapterRequest chapterRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/chapters/save",
+                HttpMethod.PUT,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
+        ).getBody();
+    }
+
+
 
     // New fetchChapterDetails method
     @Override

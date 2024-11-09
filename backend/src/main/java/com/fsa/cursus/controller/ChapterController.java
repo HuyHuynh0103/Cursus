@@ -83,6 +83,7 @@ public class ChapterController {
         try {
             chapterRequest.setUpdateAt(System.currentTimeMillis());
             Chapter updatedChapter = chapterService.saveChapter(chapterRequest);
+
             ApiResponse apiResponse = new ApiResponse();
             apiResponse.ok(chapterMapper.convertToDTO(updatedChapter));
             return new ResponseEntity<>(apiResponse, HttpStatus.OK);
@@ -93,6 +94,7 @@ public class ChapterController {
         }
     }
 
+    // Create Chapter by Course ID
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse> saveChapter(
@@ -111,11 +113,7 @@ public class ChapterController {
             // Set the course ID in ChapterRequest from the path variable
             chapterRequest.setCourseId(courseId);
 
-//            // Setting creation and update timestamps
-//            long currentTimeMillis = System.currentTimeMillis();
-//            chapterRequest.setCreateAt(currentTimeMillis);
-//            chapterRequest.setUpdateAt(currentTimeMillis);
-
+            chapterRequest.setCreateAt(System.currentTimeMillis());
             // Save the chapter
             Chapter result = chapterService.saveChapter(chapterRequest);
             apiResponse.ok(chapterMapper.convertToDTO(result));

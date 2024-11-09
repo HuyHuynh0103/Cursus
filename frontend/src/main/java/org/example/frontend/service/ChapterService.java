@@ -17,4 +17,7 @@ public interface ChapterService {
 
     // Distinct fetch method
     ApiResponse fetchChapterDetails(Long chapterId, String accessToken);
+
+    ApiResponse updateChapter(ChapterRequest chapterRequest, String accessToken);
+    ApiResponse<ChapterResponse> createChapter(ChapterRequest chapterRequest, String accessToken);
 }

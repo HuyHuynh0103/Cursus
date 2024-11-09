@@ -86,6 +86,40 @@ public class LessonServiceImpl implements LessonService {
         }
     }
 
+    // Create a lesson
+    @Override
+    public ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/lessons/save",
+                HttpMethod.POST,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
+        ).getBody();
+    }
+
+
+    // Update a lesson by lesson ID
+    @Override
+    public ApiResponse<LessonResponse> updateLesson(LessonRequest lessonRequest, String accessToken) {
+        HttpHeaders headers = createAuthHeaders(accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+
+        return restTemplate.exchange(
+                ConstantUtil.HOST_URL + "/api/lessons/save",
+                HttpMethod.PUT,
+                entity,
+                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
+        ).getBody();
+    }
+
+
     // Helper method to create headers with authorization
     private HttpHeaders createAuthHeaders(String accessToken) {
         HttpHeaders headers = new HttpHeaders();
