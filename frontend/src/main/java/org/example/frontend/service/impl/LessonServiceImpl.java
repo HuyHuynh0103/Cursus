@@ -11,12 +11,17 @@ import org.example.frontend.service.LessonService;
 import org.example.frontend.util.ConstantUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,58 +70,115 @@ public class LessonServiceImpl implements LessonService {
         return responseEntity.getBody();
     }
 
-
-    @Override
-    public ApiResponse<LessonResponse> saveLessonByChapterId(Long chapterId, LessonRequest lessonRequest, String accessToken) {
-        HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
-
-        try {
-            ResponseEntity<ApiResponse<LessonResponse>> responseEntity = restTemplate.exchange(
-                    API_URL_LESSON + "/chapter/" + chapterId,
-                    HttpMethod.POST,
-                    entity,
-                    new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
-            );
-
-            return responseEntity.getBody();
-        } catch (HttpClientErrorException ex) {
-            return handleClientException(ex);
-        }
-    }
-
     // Create a lesson
     @Override
     public ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
-        return restTemplate.exchange(
-                ConstantUtil.HOST_URL + "/api/lessons/save",
-                HttpMethod.POST,
-                entity,
-                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
-        ).getBody();
+        // Add file part if present
+        if (lessonRequest.getFile() != null && !lessonRequest.getFile().isEmpty()) {
+            // Create a temporary file
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), lessonRequest.getFile().getOriginalFilename());
+            try {
+                // Transfer the file content to the temporary file
+                lessonRequest.getFile().transferTo(tempFile);
+                body.add("file", new FileSystemResource(tempFile));
+            } catch (IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        // Add JSON part for lesson
+        ObjectMapper objectMapper = new ObjectMapper();
+        String lessonJson;
+        try {
+            lessonJson = objectMapper.writeValueAsString(lessonRequest);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        // Create HttpEntity for the lesson JSON part
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> lessonEntity = new HttpEntity<>(lessonJson, jsonHeaders);
+
+        // Add lesson JSON part
+        body.add("lesson", lessonEntity);
+
+        // Create the request entity with the multipart body and headers
+        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
+                    API_URL_LESSON + "/chapter/" + lessonRequest.getChapterId(),
+                    HttpMethod.POST,
+                    entity,
+                    ApiResponse.class);
+            return responseEntity.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
-
 
     // Update a lesson by lesson ID
     @Override
     public ApiResponse<LessonResponse> updateLesson(LessonRequest lessonRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<LessonRequest> entity = new HttpEntity<>(lessonRequest, headers);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
-        return restTemplate.exchange(
-                ConstantUtil.HOST_URL + "/api/lessons/save",
-                HttpMethod.PUT,
-                entity,
-                new ParameterizedTypeReference<ApiResponse<LessonResponse>>() {}
-        ).getBody();
+        //Add file part if present
+        if (lessonRequest.getFile() != null && !lessonRequest.getFile().isEmpty()) {
+            // Create a temporary file
+            File tempFile = new File(System.getProperty("java.io.tmpdir"), lessonRequest.getFile().getOriginalFilename());
+            try {
+                // Transfer the file content to the temporary file
+                lessonRequest.getFile().transferTo(tempFile);
+                body.add("file", new FileSystemResource(tempFile));
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        // Add JSON part for lesson
+        ObjectMapper objectMapper = new ObjectMapper();
+        String lessonJson;
+        try {
+            lessonJson = objectMapper.writeValueAsString(lessonRequest);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+
+        // Create HttpEntity for the lesson JSON part
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> lessonEntity = new HttpEntity<>(lessonJson, jsonHeaders);
+
+        // Add lesson JSON part
+        body.add("lesson", lessonEntity);
+
+        HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
+                    API_URL_LESSON + lessonRequest.getLessonId(),
+                    HttpMethod.PUT,
+                    entity,
+                    ApiResponse.class);
+            return responseEntity.getBody();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
 
@@ -139,7 +201,5 @@ public class LessonServiceImpl implements LessonService {
         }
         return null;
     }
-
-
 
 }

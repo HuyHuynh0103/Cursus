@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -175,10 +176,11 @@ public class LessonController {
     // Save or update lesson
     @PostMapping("/save")
     public String saveOrUpdateLesson(
+            Model model,
             @RequestParam("chapterId") Long chapterId,
+            @RequestParam(value = "file", required = false) MultipartFile file,
             @ModelAttribute LessonRequest lessonRequest,
             BindingResult bindingResult,
-            Model model,
             HttpSession session) {
         try{
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -186,7 +188,7 @@ public class LessonController {
                 return "redirect:/login";
             }
 
-            lessonRequest.setChapterId(chapterId);
+            lessonRequest.setFile(file);
 
             if (bindingResult.hasErrors()) {
                 model.addAttribute("lesson", lessonRequest);
@@ -198,7 +200,7 @@ public class LessonController {
                 lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
-                lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
+                lessonService.createLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", false);
             }
 

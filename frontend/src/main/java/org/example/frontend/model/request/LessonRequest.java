@@ -1,7 +1,9 @@
 package org.example.frontend.model.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 
@@ -14,9 +16,13 @@ public class LessonRequest implements Serializable {
     private String title;
     private String content;
     private String video;
+
     private int duration;
     private boolean status;
 
     private Long chapterId;
     private Long courseId;
+
+    @JsonIgnore
+    private MultipartFile file;
 }
