@@ -39,7 +39,7 @@
             </div>
             <div class="card-body">
               <form th:action="@{'/lesson/save'(chapterId=${chapterId})}" method="post" th:object="${lesson}" enctype="multipart/form-data">
-                <input type="hidden" th:field="*{lessonId}">
+                <input type="hidden" th:field="*{lessonId}" th:value="${lessonId}">
                 <input type="hidden" th:field="*{chapterId}" th:value="${chapterId}">
 
                 <!-- Lesson Title -->

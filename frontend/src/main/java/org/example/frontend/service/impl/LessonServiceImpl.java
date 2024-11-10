@@ -72,7 +72,7 @@ public class LessonServiceImpl implements LessonService {
 
     // Create a lesson
     @Override
-    public ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest, String accessToken) {
+    public ApiResponse createLesson(LessonRequest lessonRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
@@ -128,7 +128,7 @@ public class LessonServiceImpl implements LessonService {
 
     // Update a lesson by lesson ID
     @Override
-    public ApiResponse<LessonResponse> updateLesson(LessonRequest lessonRequest, String accessToken) {
+    public ApiResponse updateLesson(LessonRequest lessonRequest, String accessToken) {
         HttpHeaders headers = createAuthHeaders(accessToken);
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
