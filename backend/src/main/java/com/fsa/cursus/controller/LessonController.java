@@ -53,7 +53,7 @@ public class LessonController {
 
     // Lấy thông tin theo lessonID
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @GetMapping(value = "/{lessonId}")
+    @GetMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> getLessonById(@PathVariable Long lessonId){
 
         Lesson lesson = lessonService.getLessonById(lessonId);
@@ -73,7 +73,7 @@ public class LessonController {
     @PutMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> updateLesson(
             @PathVariable Long lessonId,
-            @Valid @ModelAttribute @RequestPart ("lesson") LessonRequest lessonRequest,
+            @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
             @RequestPart(value = "file", required = false) MultipartFile file,
             BindingResult bindingResult) {
 

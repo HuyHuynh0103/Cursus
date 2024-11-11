@@ -1,6 +1,7 @@
 package org.example.frontend.controller;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.example.frontend.model.request.LessonRequest;
 import org.example.frontend.model.response.*;
 import org.example.frontend.service.ChapterService;
@@ -153,20 +154,20 @@ public class LessonController {
 
     // Display lesson update form
     @GetMapping("/update/{lessonId}")
-    public String updateLesson(Model model, @PathVariable Long lessonId, HttpSession session) {
+    public String updateLesson(Model model, @PathVariable ("lessonId") Long lessonId, HttpSession session) {
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
         if (userLogin == null) {
             return "redirect:/login";
         }
 
-        ApiResponse<LessonResponse> response = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
-        if (response != null && response.getPayload() != null) {
+        ApiResponse<LessonResponse> apiResponse = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
+        if (apiResponse != null && apiResponse.getPayload() != null) {
 
-            LessonResponse lesson = response.getPayload();
+            LessonResponse lessonResponse = apiResponse.getPayload();
 
-            model.addAttribute("lesson", response.getPayload());
+            model.addAttribute("lesson", lessonResponse);
             model.addAttribute("isUpdate", true);
-            model.addAttribute("chapterId", response.getPayload().getChapterId());
+            model.addAttribute("chapterId", lessonResponse.getChapterId());
             return "lesson-update";
         }
         model.addAttribute("error", "Lesson not found.");
@@ -177,7 +178,7 @@ public class LessonController {
     @PostMapping("/save")
     public String saveOrUpdateLesson(
             Model model,
-            @RequestParam("chapterId") Long chapterId,
+            @Valid  @RequestParam("chapterId") Long chapterId,
             @RequestParam(value = "file", required = false) MultipartFile file,
             @ModelAttribute LessonRequest lessonRequest,
             BindingResult bindingResult,
