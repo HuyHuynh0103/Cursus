@@ -85,9 +85,8 @@ public class CourseServiceImpl implements CourseService {
         HttpHeaders headers = createAuthHeaders(accessToken);
         headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-
-
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
         // Add file part if present
         if (courseRequest.getFile() != null && !courseRequest.getFile().isEmpty()) {
             // Create a temporary file
@@ -125,6 +124,15 @@ public class CourseServiceImpl implements CourseService {
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE + "/id/" + courseRequest.getCourseId(), HttpMethod.PUT, entity, ApiResponse.class);
             return responseEntity.getBody();
+        } catch (HttpClientErrorException e) {
+            // Parse response body to get the error details
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             return null;
@@ -176,6 +184,15 @@ public class CourseServiceImpl implements CourseService {
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE, HttpMethod.POST, requestEntity, ApiResponse.class);
             return responseEntity.getBody();
+        }  catch (HttpClientErrorException e) {
+            // Parse response body to get the error details
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
         } catch (Exception ex) {
             ex.printStackTrace();
             return null;

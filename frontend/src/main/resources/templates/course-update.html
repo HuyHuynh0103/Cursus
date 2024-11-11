@@ -46,51 +46,65 @@
                     method="post"
                     enctype="multipart/form-data"
                     th:object="${course}">
-
-                <div class="form-group">
-                  <label for="courseName">Course name</label>
-                  <input type="text" class="form-control" id="courseName" placeholder="Enter course name"
-                         th:field="*{name}" required>
-                  <div th:if="${#fields.hasErrors('name')}" class="text-danger">
-                    <span th:errors="*{name}">Enter course name</span>
+                <div class="form-group row">
+                  <label for="courseName" class="col-sm-3 col-form-label">
+                    Course name <span style="color: red;">*</span>
+                  </label>
+                  <div class="col-sm-9">
+                    <input type="text" class="form-control" id="courseName" placeholder="Enter course name"
+                           th:field="*{name}" th:classappend="${errorName} ? 'is-invalid' : ''"
+                           required>
+                    <div th:if="${errorName}" class="text-danger" style="font-size: 13px;">
+                      <span th:text="${errorName}"></span>
+                    </div>
                   </div>
                 </div>
 
-
-                <div class="form-group">
-                  <label for="categories">Choose category:</label>
-                  <select id="categories" name="categoryIds[]" class="form-control select2" multiple="multiple" >
-                    <option th:each="category : ${categories}"
-                            th:text="${category.categoryName}"
-                            th:value="${category.categoryId}"
-                            th:selected="${selectedCategoryIdSet.contains(category.categoryId)}"></option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label for="coursePrice">Course price</label>
-                  <input type="text" class="form-control" id="coursePrice" placeholder="Enter course price"
-                         th:field="*{price}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{price}">Price invalid</span>
+                <div class="form-group row">
+                  <label for="categories" class="col-sm-3 col-form-label">Choose category:</label>
+                  <div class="col-sm-9">
+                    <select id="categories" name="categoryIds[]" class="form-control select2" multiple="multiple" >
+                      <option th:each="category : ${categories}"
+                              th:text="${category.categoryName}"
+                              th:value="${category.categoryId}"
+                              th:selected="${selectedCategoryIdSet.contains(category.categoryId)}"></option>
+                    </select>
+                  </div>
+                  <div th:if="${errorCategories}" class="text-danger" style="font-size: 13px;">
+                    <span th:text="${errorCategories}"></span>
                   </div>
                 </div>
 
-                <div class="form-group">
-                  <label for="courseSummary">Course summary</label>
-                  <input type="text" class="form-control" id="courseSummary" placeholder="Enter course summary"
-                         th:field="*{summary}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{summary}"></span>
+                <div class="form-group row">
+                  <label for="coursePrice" class="col-sm-3 col-form-label">Course price</label>
+                  <div class="col-sm-9">
+                    <input type="text" class="form-control" id="coursePrice" placeholder="Enter course price"
+                           th:field="*{price}" required>
+                    <div th:if="${errorPrice}" class="text-danger" style="font-size: 13px;">
+                      <span th:text="${errorPrice}"></span>
+                    </div>
                   </div>
                 </div>
 
-                <div class="form-group">
-                  <label for="courseDuration">Course duration</label>
-                  <input type="text" class="form-control" id="courseDuration" placeholder="Enter course duration"
-                         th:field="*{totalDuration}" required>
-                  <div th:if="${#fields.hasErrors('price')}" class="text-danger">
-                    <span th:errors="*{totalDuration}"></span>
+                <div class="form-group row">
+                  <label for="courseSummary" class="col-sm-3 col-form-label">Course summary</label>
+                  <div class="col-sm-9">
+                    <input type="text" class="form-control" id="courseSummary" placeholder="Enter course summary"
+                           th:field="*{summary}" required>
+                    <div th:if="${errorSummary}" class="text-danger" style="font-size: 13px;">
+                      <span th:text="${errorSummary}"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group row">
+                  <label for="courseDuration" class="col-sm-3 col-form-label">Course duration</label>
+                  <div class="col-sm-9">
+                    <input type="text" class="form-control" id="courseDuration" placeholder="Enter course duration"
+                           th:field="*{totalDuration}" required>
+                    <div th:if="${errorTotalDuration}" class="text-danger" style="font-size: 13px;">
+                      <span th:text="${errorTotalDuration}"></span>
+                    </div>
                   </div>
                 </div>
 
@@ -98,7 +112,7 @@
                   <label for="file" class="col-sm-3 col-form-label">Course Image</label>
                   <div class="col-sm-9">
                     <div class="custom-file">
-                      <input type="file" class="custom-file-input" id="file" name="file"
+                      <input type="file" class="custom-file-input" id="file"
                              onchange="previewImage(event)" th:field="*{file}">
                       <label class="custom-file-label" for="file">Choose file</label>
                     </div>
@@ -116,9 +130,6 @@
                     <textarea id="courseDescription"
                               placeholder="Course description" class="form-control" name="courseDescription"
                               th:field="*{description}" required rows="10"></textarea>
-                  <div th:if="${#fields.hasErrors('description')}" class="text-danger">
-                    <span th:errors="*{description}"></span>
-                  </div>
                 </div>
                 <div class="form-group">
                   <button type="submit" class="btn btn-primary"

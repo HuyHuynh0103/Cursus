@@ -24,6 +24,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 @RestController
@@ -92,27 +94,35 @@ public class CourseController {
 //    save course
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponse> saveCourse(@RequestPart("course") CourseRequest courseRequest,
-                                                  Authentication authentication,
+    public ResponseEntity<ApiResponse> saveCourse(@Valid @RequestPart("course") CourseRequest courseRequest,
                                                   BindingResult bindingResult,
-                                                  @RequestPart(value = "file", required = false) MultipartFile file) {
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = customUserDetails.getAccount();
+                                                  @RequestPart(value = "file", required = false) MultipartFile file,
+                                                  Authentication authentication) {
+        //errors map
+        Map<String, String> errors = new HashMap<>();
 
-        // set Id of Instructor for newly create course
-        courseRequest.setTeacherId(account.getAccountId());
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
         if (file != null) {
             String fileUrl = fileService.uploadFile(file);
             courseRequest.setImage(fileUrl);
-        }else {
-            courseRequest.setImage(null);
         }
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        Account account = customUserDetails.getAccount();
+        // set Id of Instructor for newly create course
+        courseRequest.setTeacherId(account.getAccountId());
+
         courseRequest.setCreateAt(System.currentTimeMillis());
         Course savedCourse = courseService.saveCourse(courseRequest);
-        ApiResponse response = new ApiResponse();
-        response.ok("OK", courseMapper.toCourse(savedCourse));
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(createApiResponse("OK", courseMapper.toCourse(savedCourse)));
     }
 
 //  Get course by id
@@ -134,16 +144,31 @@ public class CourseController {
 //  Update existing course
     @PutMapping("/id/{courseId}")
     public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId,
-                                                    @RequestPart("course") CourseRequest courseRequest,
+                                                    @Valid @RequestPart("course") CourseRequest courseRequest,
+                                                    BindingResult bindingResult,
                                                     @RequestPart(value = "file", required = false) MultipartFile file) {
+        Map<String, String> errors = new HashMap<>();
+
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
 
         Course updatedCourse = courseService.getCourseById(courseId);
         courseRequest.setCourseId(courseId);
+
+
+
+
         if (file != null) {
             String fileUrl = fileService.uploadFile(file);
             courseRequest.setImage(fileUrl);
-        }else {
-            courseRequest.setImage(null);
         }
         courseRequest.setUpdateAt(System.currentTimeMillis());
         courseService.saveCourse(courseRequest);
@@ -153,5 +178,9 @@ public class CourseController {
 
         return ResponseEntity.ok(response);
     }
-
+    private ApiResponse createApiResponse(String message, Object data) {
+        ApiResponse response = new ApiResponse();
+        response.ok(message, data);
+        return response;
+    }
 }

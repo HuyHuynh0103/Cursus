@@ -63,11 +63,14 @@ public class CourseServiceImpl implements CourseService {
 
         course.setName(request.getName());
         course.setDescription(request.getDescription());
-        course.setImage(request.getImage());
         course.setSummary(request.getSummary());
         course.setPrice(request.getPrice());
         course.setTotalDuration(request.getTotalDuration());
-        course.setImage(request.getImage());
+
+        if (request.getImage() != null) {
+            course.setImage(request.getImage());
+        }
+
 
         Set<Long> categories = request.getCategoryIds();
         Set<Category> categoriesSet = new HashSet<>();
