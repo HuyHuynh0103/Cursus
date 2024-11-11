@@ -190,6 +190,14 @@ public class LessonController {
 
             lessonRequest.setFile(file);
 
+            System.out.println("Lesson ID: " + lessonRequest.getLessonId());
+            System.out.println("Title: " + lessonRequest.getTitle());
+            System.out.println("Content: " + lessonRequest.getContent());
+            System.out.println("Video: " + lessonRequest.getVideo());
+            System.out.println("Duration: " + lessonRequest.getDuration());
+            System.out.println("Status: " + lessonRequest.isStatus());
+            System.out.println("Chapter ID: " + lessonRequest.getChapterId());
+
             if (bindingResult.hasErrors()) {
                 model.addAttribute("lesson", lessonRequest);
                 model.addAttribute("isUpdate", lessonRequest.getLessonId() != null);

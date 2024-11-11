@@ -62,8 +62,4 @@ public class ChapterServiceImpl implements ChapterService {
 
         return chapterRepository.save(chapter);
     }
-
-    
-
-
 }

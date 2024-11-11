@@ -73,11 +73,14 @@ public class LessonController {
     @PutMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> updateLesson(
             @PathVariable Long lessonId,
-            @Valid @RequestPart LessonRequest lessonRequest,
+            @Valid @ModelAttribute @RequestPart ("lesson") LessonRequest lessonRequest,
             @RequestPart(value = "file", required = false) MultipartFile file,
             BindingResult bindingResult) {
 
-        Lesson updatedLesson = lessonService.getLessonById(lessonId);
+        // Lấy lesson cần cập nhật
+        Lesson existingLesson = lessonService.getLessonById(lessonId);
+
+        // Cập nhật thông tin lesson từ lessonRequest
         lessonRequest.setLessonId(lessonId);
 
         if (bindingResult.hasErrors()) {
@@ -95,7 +98,8 @@ public class LessonController {
             }
 
             lessonRequest.setUpdateAt(System.currentTimeMillis());
-            lessonService.saveLesson(lessonRequest);
+            // Lưu lesson đã cập nhật
+            Lesson updatedLesson = lessonService.saveLesson(lessonRequest);
 
             ApiResponse apiResponse = new ApiResponse();
             apiResponse.ok("OK", lessonMapper.convertToDTO(updatedLesson));
@@ -108,28 +112,28 @@ public class LessonController {
         }
     }
 
-        @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-        @PostMapping("/chapter/{chapterId}")
-        public ResponseEntity<ApiResponse> saveLesson(
-                @PathVariable Long chapterId,
-                @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
-                @RequestPart(value = "file", required = false) MultipartFile file) {
+    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @PostMapping("/chapter/{chapterId}")
+    public ResponseEntity<ApiResponse> saveLesson(
+            @PathVariable Long chapterId,
+            @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
 
-            lessonRequest.setChapterId(chapterId);
+        lessonRequest.setChapterId(chapterId);
 
-            if (file != null) {
-                String fileUrl = fileService.uploadVideoFile(file);
-                lessonRequest.setVideo(fileUrl);
-            } else {
-                lessonRequest.setVideo(null);
-            }
-            ApiResponse apiResponse = new ApiResponse();
-            // Save the lesson
-            lessonRequest.setCreateAt(System.currentTimeMillis());
-            Lesson createdLesson = lessonService.saveLesson(lessonRequest);
-            apiResponse.ok("OK",lessonMapper.convertToDTO(createdLesson));
-
-            return ResponseEntity.ok(apiResponse);
+        if (file != null) {
+            String fileUrl = fileService.uploadVideoFile(file);
+            lessonRequest.setVideo(fileUrl);
+        } else {
+            lessonRequest.setVideo(null);
         }
+        ApiResponse apiResponse = new ApiResponse();
+        // Save the lesson
+        lessonRequest.setCreateAt(System.currentTimeMillis());
+        Lesson createdLesson = lessonService.saveLesson(lessonRequest);
+        apiResponse.ok("OK",lessonMapper.convertToDTO(createdLesson));
+
+        return ResponseEntity.ok(apiResponse);
+    }
 }
 

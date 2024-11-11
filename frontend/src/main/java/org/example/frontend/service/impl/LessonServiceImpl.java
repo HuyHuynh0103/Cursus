@@ -170,7 +170,7 @@ public class LessonServiceImpl implements LessonService {
 
         try {
             ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(
-                    API_URL_LESSON + lessonRequest.getLessonId(),
+                    API_URL_LESSON + "/" + lessonRequest.getLessonId(),
                     HttpMethod.PUT,
                     entity,
                     ApiResponse.class);

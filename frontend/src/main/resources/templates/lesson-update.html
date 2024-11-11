@@ -42,6 +42,12 @@
                 <input type="hidden" th:field="*{lessonId}" th:value="${lessonId}">
                 <input type="hidden" th:field="*{chapterId}" th:value="${chapterId}">
 
+                <!-- Lesson ID (Readonly) -->
+                <div class="form-group">
+                  <label for="lessonId">Lesson ID</label>
+                  <input type="text" class="form-control" id="lessonId" th:value="${lessonId}" readonly />
+                </div>
+
                 <!-- Lesson Title -->
                 <div class="form-group">
                   <label for="lessonTitle">Lesson Title</label>

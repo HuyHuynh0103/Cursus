@@ -17,7 +17,4 @@ public interface LessonService {
 
     ApiResponse<LessonResponse> createLesson(LessonRequest lessonRequest, String accessToken);
     ApiResponse<LessonResponse> updateLesson(LessonRequest lessonRequest, String accessToken);
-
-    //    ApiResponse<LessonResponse> saveLessonByChapterId(Long chapterId, LessonRequest lessonRequest, String accessToken);
-
 }
