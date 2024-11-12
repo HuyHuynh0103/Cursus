@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 @Configuration
 public class CloudinaryConfig {
-    @Value(value = "${cloudinary.cloud_name}") // @Value : Llấy thông tin từ tập tin .properties và gán vào biến
+    @Value(value = "${cloudinary.cloud_name}") // @Value : Lấy thông tin từ tập tin .properties và gán vào biến
     private String cloudName;
 
     @Value(value = "${cloudinary.api_key}")
