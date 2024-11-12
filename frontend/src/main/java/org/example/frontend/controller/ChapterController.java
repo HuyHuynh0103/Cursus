@@ -179,7 +179,7 @@ public class ChapterController {
     @PostMapping("/save")
     public String saveOrUpdateChapter(
             @RequestParam("courseId") Long courseId,
-            @ModelAttribute ChapterRequest chapterRequest,
+            @Valid @ModelAttribute ChapterRequest chapterRequest,
             BindingResult bindingResult,
             Model model,
             HttpSession session) {

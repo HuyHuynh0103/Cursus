@@ -1,6 +1,7 @@
 package org.example.frontend.controller;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.example.frontend.model.request.LessonRequest;
 import org.example.frontend.model.response.*;
 import org.example.frontend.service.ChapterService;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -152,20 +154,20 @@ public class LessonController {
 
     // Display lesson update form
     @GetMapping("/update/{lessonId}")
-    public String updateLesson(Model model, @PathVariable Long lessonId, HttpSession session) {
+    public String updateLesson(Model model, @PathVariable ("lessonId") Long lessonId, HttpSession session) {
         AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
         if (userLogin == null) {
             return "redirect:/login";
         }
 
-        ApiResponse<LessonResponse> response = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
-        if (response != null && response.getPayload() != null) {
+        ApiResponse<LessonResponse> apiResponse = lessonService.getLessonById(lessonId, userLogin.getAccessToken());
+        if (apiResponse != null && apiResponse.getPayload() != null) {
 
-            LessonResponse lesson = response.getPayload();
+            LessonResponse lessonResponse = apiResponse.getPayload();
 
-            model.addAttribute("lesson", response.getPayload());
+            model.addAttribute("lesson", lessonResponse);
             model.addAttribute("isUpdate", true);
-            model.addAttribute("chapterId", response.getPayload().getChapterId());
+            model.addAttribute("chapterId", lessonResponse.getChapterId());
             return "lesson-update";
         }
         model.addAttribute("error", "Lesson not found.");
@@ -175,10 +177,11 @@ public class LessonController {
     // Save or update lesson
     @PostMapping("/save")
     public String saveOrUpdateLesson(
-            @RequestParam("chapterId") Long chapterId,
+            Model model,
+            @Valid  @RequestParam("chapterId") Long chapterId,
+            @RequestParam(value = "file", required = false) MultipartFile file,
             @ModelAttribute LessonRequest lessonRequest,
             BindingResult bindingResult,
-            Model model,
             HttpSession session) {
         try{
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
@@ -186,7 +189,15 @@ public class LessonController {
                 return "redirect:/login";
             }
 
-            lessonRequest.setChapterId(chapterId);
+            lessonRequest.setFile(file);
+
+            System.out.println("Lesson ID: " + lessonRequest.getLessonId());
+            System.out.println("Title: " + lessonRequest.getTitle());
+            System.out.println("Content: " + lessonRequest.getContent());
+            System.out.println("Video: " + lessonRequest.getVideo());
+            System.out.println("Duration: " + lessonRequest.getDuration());
+            System.out.println("Status: " + lessonRequest.isStatus());
+            System.out.println("Chapter ID: " + lessonRequest.getChapterId());
 
             if (bindingResult.hasErrors()) {
                 model.addAttribute("lesson", lessonRequest);
@@ -198,7 +209,7 @@ public class LessonController {
                 lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
             } else {
-                lessonService.saveLessonByChapterId(chapterId, lessonRequest, userLogin.getAccessToken());
+                lessonService.createLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", false);
             }
 

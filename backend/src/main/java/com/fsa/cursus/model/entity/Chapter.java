@@ -1,6 +1,8 @@
 package com.fsa.cursus.model.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,13 +21,15 @@ public class Chapter implements Serializable {
   @Column(name = "chapter_id")
   private Long chapterId;
 
-  @Column(name = "title", nullable = false, length = 100)
+  @Column(name = "title", nullable = false, length = 150)
+  @NotBlank(message = "Title cannot be blank")
   private String title;
 
   @Column(name = "description", columnDefinition = "MEDIUMTEXT")
   private String description;
 
   @Column(name = "status", nullable = false)
+  @NotNull(message = "Status is required")
   private boolean status;
 
   @Column(name = "created_at")

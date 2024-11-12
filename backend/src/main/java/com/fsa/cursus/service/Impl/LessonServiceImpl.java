@@ -44,16 +44,20 @@ public class LessonServiceImpl implements LessonService {
                     .orElseThrow(() -> new DataNotFoundException("Course not found")));
             lesson.setCreatedAt(System.currentTimeMillis());
             lesson.setUpdatedAt(0);
+            lesson.setVideo(lessonRequest.getVideo());
+
         } else {
             // Updating an existing chapter
             lesson = getLessonById(lessonRequest.getLessonId());
             lesson.setUpdatedAt(System.currentTimeMillis());
         }
 
+        if (lessonRequest.getVideo() != null) {
+            lesson.setVideo(lessonRequest.getVideo());
+        }
         // Set common fields
         lesson.setTitle(lessonRequest.getTitle());
         lesson.setContent(lessonRequest.getContent());
-        lesson.setVideo(lessonRequest.getVideo());
         lesson.setDuration(lessonRequest.getDuration());
         lesson.setStatus(lessonRequest.isStatus());
 

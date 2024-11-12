@@ -1,12 +1,13 @@
 package com.fsa.cursus.controller;
 
-
-
 import com.fsa.cursus.exception.DataNotFoundException;
+import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Lesson;
 import com.fsa.cursus.model.mapper.LessonMapper;
 import com.fsa.cursus.model.request.LessonRequest;
 import com.fsa.cursus.model.response.ApiResponse;
+import com.fsa.cursus.security.CustomUserDetails;
+import com.fsa.cursus.service.FileService;
 import com.fsa.cursus.service.LessonService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +17,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(value = "/api/lessons")
@@ -27,6 +30,9 @@ public class LessonController {
 
     @Autowired
     private LessonMapper lessonMapper;
+
+    @Autowired
+    FileService fileService;
 
     // Get lessons by chapter ID with pagination
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
@@ -47,7 +53,7 @@ public class LessonController {
 
     // Lấy thông tin theo lessonID
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @GetMapping(value = "/{lessonId}")
+    @GetMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> getLessonById(@PathVariable Long lessonId){
 
         Lesson lesson = lessonService.getLessonById(lessonId);
@@ -66,19 +72,39 @@ public class LessonController {
     @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PutMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> updateLesson(
-            @Valid @RequestBody LessonRequest lessonRequest,
+            @PathVariable Long lessonId,
+            @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
+            @RequestPart(value = "file", required = false) MultipartFile file,
             BindingResult bindingResult) {
+
+        // Lấy lesson cần cập nhật
+        Lesson existingLesson = lessonService.getLessonById(lessonId);
+
+        // Cập nhật thông tin lesson từ lessonRequest
+        lessonRequest.setLessonId(lessonId);
+
         if (bindingResult.hasErrors()) {
             ApiResponse apiResponse = new ApiResponse();
             apiResponse.setMessage("Validation Error");
             return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
         }
+
         try{
+            if (file != null) {
+                String fileUrl = fileService.uploadVideoFile(file);
+                lessonRequest.setVideo(fileUrl);
+            } else {
+                lessonRequest.setVideo(null);
+            }
+
             lessonRequest.setUpdateAt(System.currentTimeMillis());
+            // Lưu lesson đã cập nhật
             Lesson updatedLesson = lessonService.saveLesson(lessonRequest);
+
             ApiResponse apiResponse = new ApiResponse();
-            apiResponse.ok(lessonMapper.convertToDTO(updatedLesson));
-            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+            apiResponse.ok("OK", lessonMapper.convertToDTO(updatedLesson));
+
+            return ResponseEntity.ok(apiResponse);
         } catch (DataNotFoundException e) {
             ApiResponse apiResponse = new ApiResponse();
             apiResponse.setMessage(e.getMessage());
@@ -90,35 +116,24 @@ public class LessonController {
     @PostMapping("/chapter/{chapterId}")
     public ResponseEntity<ApiResponse> saveLesson(
             @PathVariable Long chapterId,
-            @Valid @RequestBody LessonRequest lessonRequest,
-            BindingResult bindingResult) {
+            @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
 
+        lessonRequest.setChapterId(chapterId);
+
+        if (file != null) {
+            String fileUrl = fileService.uploadVideoFile(file);
+            lessonRequest.setVideo(fileUrl);
+        } else {
+            lessonRequest.setVideo(null);
+        }
         ApiResponse apiResponse = new ApiResponse();
+        // Save the lesson
+        lessonRequest.setCreateAt(System.currentTimeMillis());
+        Lesson createdLesson = lessonService.saveLesson(lessonRequest);
+        apiResponse.ok("OK",lessonMapper.convertToDTO(createdLesson));
 
-        if (bindingResult.hasErrors()) {
-            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
-        }
-
-        try {
-            // Set the chapter ID
-            lessonRequest.setChapterId(chapterId);
-//            // Setting creation and update time
-//            long currentTimeMillis = System.currentTimeMillis();
-//            lessonRequest.setCreateAt(currentTimeMillis);
-//            lessonRequest.setUpdateAt(currentTimeMillis);
-
-            // Save the lesson
-            Lesson result = lessonService.saveLesson(lessonRequest);
-            apiResponse.ok(lessonMapper.convertToDTO(result));
-            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
-        } catch (DataNotFoundException e) {
-            apiResponse.setMessage("Chapter not found: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            apiResponse.setMessage("Failed to save lesson: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        return ResponseEntity.ok(apiResponse);
     }
 }
 
