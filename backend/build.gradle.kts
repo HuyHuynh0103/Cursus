@@ -46,6 +46,12 @@ dependencies {
     implementation("mysql:mysql-connector-java:8.0.28")
     implementation("com.cloudinary:cloudinary-http44:1.27.0")
     implementation("org.springframework:spring-jcl:5.3.10")
+
+    // Add the following test dependencies
+    testImplementation("org.mockito:mockito-core:4.0.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:4.0.0")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.8.1")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.8.1")
 }
 
 tasks.withType<Test> {
