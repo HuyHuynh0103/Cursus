@@ -51,9 +51,10 @@
                 <!-- Lesson Title -->
                 <div class="form-group">
                   <label for="lessonTitle">Lesson Title</label>
-                  <input type="text" class="form-control" id="lessonTitle" placeholder="Enter lesson title" th:field="*{title}" required />
-                  <div th:if="${#fields.hasErrors('title')}" class="text-danger">
-                    <span th:errors="*{title}">Enter lesson title</span>
+                  <input type="text" class="form-control" id="lessonTitle" placeholder="Enter lesson title"
+                         th:field="*{title}" required />
+                  <div th:if="${errorTitle}" class="text-danger" style="font-size: 13px;">
+                    <span th:text="${errorTitle}"></span>
                   </div>
                 </div>
 
@@ -63,8 +64,8 @@
                   <textarea class="form-control" id="lessonContent" placeholder="Enter lesson content"
                             name="lessonContent"
                             th:field="*{content}" required></textarea>
-                  <div th:if="${#fields.hasErrors('content')}" class="text-danger">
-                    <span th:errors="*{content}">Enter lesson content</span>
+                  <div th:if="${errorContent}" class="text-danger" style="font-size: 13px;">
+                    <span th:text="${errorContent}"></span>
                   </div>
                 </div>
 
@@ -90,8 +91,8 @@
                 <div class="form-group">
                   <label for="lessonDuration">Duration (minutes)</label>
                   <input type="number" class="form-control" id="lessonDuration" placeholder="Enter duration in minutes" th:field="*{duration}" required />
-                  <div th:if="${#fields.hasErrors('duration')}" class="text-danger">
-                    <span th:errors="*{duration}">Enter duration</span>
+                  <div th:if="${errorDuration}" class="text-danger" style="font-size: 13px;">
+                    <span th:text="${errorDuration}">Enter duration</span>
                   </div>
                 </div>
 
@@ -109,15 +110,15 @@
                              onchange="toggleStatusColor(this)">
                       <label class="custom-control-label" for="customSwitchStatus" id="statusLabel">Active</label>
                     </div>
-                    <div th:if="${#fields.hasErrors('status')}" class="text-danger mt-2">
-                      <span th:errors="*{status}">Status Error</span>
+                    <div th:if="${errorStatus}" class="text-danger mt-2">
+                      <span th:errors="${errorStatus}">Status Error</span>
                     </div>
                   </div>
                 </div>
 
 
-                <!-- Submit and Cancel buttons -->
-                <div class="form-group">
+                <!-- Submit ancel buttons -->
+                <div class="form-grand Coup">
                   <button type="submit" class="btn btn-primary">Save</button>
                   <a class="btn btn-secondary" th:href="@{'/lesson/list'(chapterId=${chapterId})}">Cancel</a>
                 </div>

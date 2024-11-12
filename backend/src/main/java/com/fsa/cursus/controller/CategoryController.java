@@ -51,7 +51,7 @@ public class CategoryController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/list")
+  @GetMapping("/list")
     public ResponseEntity<ApiResponse> getAllCategories(@RequestParam(defaultValue = "1") Integer currentPage,
                                                     @RequestParam(defaultValue = "5") Integer size) {
         Pageable pageable = PageRequest.of(currentPage - 1, size);

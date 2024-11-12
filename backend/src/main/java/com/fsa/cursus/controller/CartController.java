@@ -1,17 +1,12 @@
 package com.fsa.cursus.controller;
 
-import com.fsa.cursus.model.entity.Account;
-import com.fsa.cursus.model.entity.Cart;
-import com.fsa.cursus.model.entity.Category;
-import com.fsa.cursus.model.entity.Course;
+import com.fsa.cursus.model.entity.*;
 import com.fsa.cursus.model.mapper.AccountMapper;
+import com.fsa.cursus.model.request.CartDetailRequest;
 import com.fsa.cursus.model.response.*;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CartRepository;
-import com.fsa.cursus.service.AccountService;
-import com.fsa.cursus.service.CartService;
-import com.fsa.cursus.service.CourseService;
-import com.fsa.cursus.service.FileService;
+import com.fsa.cursus.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,6 +44,9 @@ public class CartController {
 
   @Autowired
   private CartService cartService;
+
+  @Autowired
+  private CartDetailService cartDetailService;
 
   /*
    *
@@ -156,6 +154,34 @@ public class CartController {
     cartSavedResponse.setCreatedAt(cartSaved.getCreatedAt());
 
     return new ResponseEntity<>(cartSavedResponse, HttpStatus.OK);  
+  }
+
+  @PostMapping("/save-cart-detail/{accountId}/{cartId}")
+  public ResponseEntity<ApiResponse> saveCartDetail(
+    @PathVariable("accountId") Long accountId,
+    @PathVariable("cartId") Long cartId,
+    @RequestBody List<CartDetailRequest> cartDetailRequestList
+  ) {
+    ApiResponse apiResponse = new ApiResponse();
+    List<CartDetailResponse> cartDetailList = cartDetailService.saveCartDetail(accountId, cartId, cartDetailRequestList);
+    apiResponse.ok(cartDetailList);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @GetMapping("/get-my-courses/{accountId}")
+  public ResponseEntity<ApiResponse> getMyCourse(@PathVariable("accountId") Long accountId) {
+    ApiResponse apiResponse = new ApiResponse();
+    List<CourseResponse> rsList = cartDetailService.getAllCourseFromAccount(accountId);
+    apiResponse.ok(rsList);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @GetMapping("/get-all-cart/{accountId}")
+  public ResponseEntity<ApiResponse> getAllCartFromAccount(@PathVariable("accountId") Long accountId) {
+    ApiResponse apiResponse = new ApiResponse();
+    List<CartSavedResponse> rsList = cartService.getAllCartFromAccount(accountId);
+    apiResponse.ok(rsList);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
   }
 
   /*

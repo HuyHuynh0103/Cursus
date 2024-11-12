@@ -111,17 +111,21 @@ public class CourseController {
         }
         CourseResponse courseResponse = new CourseResponse();
         courseResponse.setCourseId(0L);
+
+        // Get all categories
         List<CategoryResponse> categories = new ArrayList<>();
         ApiResponse<List<CategoryResponse>> categoryResponse = categoryService.getAll(userLogin.getAccessToken());
         if (categoryResponse != null) {
             categories = categoryResponse.getPayload();
         }
+        model.addAttribute("categories", categories);
+
         Set<Long> selectedCategoryIdSet = new HashSet<>();
         selectedCategoryIdSet.add(0L);
         model.addAttribute("selectedCategoryIdSet", selectedCategoryIdSet);
         model.addAttribute("course",courseResponse);
         model.addAttribute("isUpdate", false);
-        model.addAttribute("categories", categories);
+
         return "course-update";
     }
 //    Update course
@@ -138,6 +142,8 @@ public class CourseController {
             if (categoryResponse != null) {
                 categories = categoryResponse.getPayload();
             }
+
+
             ApiResponse<CourseResponse> apiResponse = courseService.getCourseById(id, userLogin.getAccessToken());
             if (apiResponse != null) {
                 CourseResponse course = apiResponse.getPayload();
@@ -146,6 +152,7 @@ public class CourseController {
                 model.addAttribute("categories", categories);
 
                 // Create a list of selected category IDs for easier access in the template
+
                 Set<CategoryResponse> selectedCategoryIds = course.getCategories();
                 Set<Long> selectedCategoryIdSet = new HashSet<>();
                 for (CategoryResponse selected : selectedCategoryIds) {
@@ -165,56 +172,125 @@ public class CourseController {
 
     @PostMapping("/save")
     public String addCourse(@ModelAttribute("course") CourseRequest course,
-                            BindingResult bindingResult,
                             Model model, HttpSession session,
                             @RequestParam(value = "file", required = false) MultipartFile file) {
-        try
+
+        AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+        if (userLogin == null) {
+            return "redirect:/login";
+        }
+        List<CategoryResponse> categories = new ArrayList<>();
+        ApiResponse<List<CategoryResponse>> categoryResponse = categoryService.getAll(userLogin.getAccessToken());
+        if (categoryResponse != null) {
+            categories = categoryResponse.getPayload();
+        }
+
+        course.setFile(file);
+        ApiResponse apiResponse = courseService.addCourse(course, userLogin.getAccessToken());
+
+        //If create course success, redirect to List
+        if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null)
         {
-            AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
-            if (userLogin == null) {
-                return "redirect:/login";
+            return "redirect:/course/list";
+        } else if (apiResponse != null) {
+
+            // Handle field errors returned in the metadata
+            Map<String, String> errors = apiResponse.getMetadata();
+            if (errors != null) {
+                model.addAttribute("errorName", errors.get("name"));
+                model.addAttribute("errordDesc", errors.get("description"));
+                model.addAttribute("errorSummary", errors.get("summary"));
+                model.addAttribute("errorTotalDuration", errors.get("totalDuration"));
+                model.addAttribute("errorPrice", errors.get("price"));
+                model.addAttribute("errorCategories", errors.get("categoryIds"));
             }
 
-            course.setFile(file);
-            ApiResponse apiResponse = courseService.addCourse(course, userLogin.getAccessToken());
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
-            {
-                return "redirect:/course/list";
+            //Set selected categories
+            Set<Long> selectedCategoryIdSet = new HashSet<>();
+            if(course.getCategoryIds() != null){
+                for (Long selected : course.getCategoryIds()) {
+                    selectedCategoryIdSet.add(selected);
+                }
+            }else {
+                selectedCategoryIdSet.add(0L);
             }
-            return "error";
-        }catch (Exception ex)
-        {
-            ex.printStackTrace();
-            return "error";
+
+            model.addAttribute("categories", categories);
+            model.addAttribute("selectedCategoryIdSet", selectedCategoryIdSet);
+            model.addAttribute("course", course);
+            model.addAttribute("isUpdate", false);
+            return "course-update";
+        }else{
+            model.addAttribute("course", course);
+            model.addAttribute("isUpdate", false);
+            model.addAttribute("errorMessage", "An unexpected error occurred. Please try again.");
+            return "course-update";
         }
     }
 
     @PostMapping("/update/{courseId}")
-    public String updateCourse(@PathVariable Long courseId, @ModelAttribute CourseRequest courseRequest, BindingResult bindingResult, Model model, HttpSession session) {
+    public String updateCourse(@PathVariable Long courseId,
+                               @ModelAttribute("course") CourseRequest courseRequest,
+                               Model model, HttpSession session,
+                               @RequestParam(value = "file", required = false) MultipartFile file) {
         try
         {
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
             if (userLogin == null) {
                 return "redirect:/login";
             }
-
-            if (bindingResult.hasErrors()) {
-                return "course-update"; // Return to the form if there are validation errors
-            }
+            courseRequest.setFile(file);
             courseRequest.setCourseId(courseRequest.getCourseId());
+            List<CategoryResponse> categories = new ArrayList<>();
+            ApiResponse<List<CategoryResponse>> categoryResponse = categoryService.getAll(userLogin.getAccessToken());
+            if (categoryResponse != null) {
+                categories = categoryResponse.getPayload();
+            }
+
+
             ApiResponse apiResponse = courseService.updateCourse(courseRequest, userLogin.getAccessToken());
-            if (apiResponse != null && apiResponse.getStatus().equals("SUCCESS"))
+
+
+            if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null)
             {
                 return "redirect:/course/list";
+            } else if (apiResponse != null) {
+                // Handle field errors returned in the metadata
+                Map<String, String> errors = apiResponse.getMetadata();
+                if (errors != null) {
+                    model.addAttribute("errorName", errors.get("name"));
+                    model.addAttribute("errordDesc", errors.get("description"));
+                    model.addAttribute("errorSummary", errors.get("summary"));
+                    model.addAttribute("errorTotalDuration", errors.get("totalDuration"));
+                    model.addAttribute("errorPrice", errors.get("price"));
+                    model.addAttribute("errorCategories", errors.get("categoryIds"));
+                }
+                Set<Long> selectedCategoryIdSet = new HashSet<>();
+                if(courseRequest.getCategoryIds() != null){
+                    for (Long selected : courseRequest.getCategoryIds()) {
+                        selectedCategoryIdSet.add(selected);
+                    }
+                }else {
+                    selectedCategoryIdSet.add(0L);
+                }
+
+                model.addAttribute("categories", categories);
+                model.addAttribute("selectedCategoryIdSet", selectedCategoryIdSet);
+                model.addAttribute("course", courseRequest);
+                model.addAttribute("isUpdate", true);
+                return "course-update";
+            }else{
+                model.addAttribute("course", courseRequest);
+                model.addAttribute("isUpdate", true);
+                model.addAttribute("errorMessage", "An unexpected error occurred. Please try again.");
+                return "course-update";
             }
-            return "error";
+
         }catch (Exception ex)
         {
             ex.printStackTrace();
             return "error";
         }
     }
-
-
 }
 

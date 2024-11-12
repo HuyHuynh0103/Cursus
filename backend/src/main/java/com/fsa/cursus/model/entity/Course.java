@@ -64,6 +64,9 @@ public class Course implements Serializable {
   @OneToMany(mappedBy = "course", fetch = FetchType.LAZY, orphanRemoval = true)
   private List<Chapter> chapters = new ArrayList<>();  // Một khóa học có nhiều chương
 
+  @OneToMany(mappedBy = "course")
+  private Set<CartDetail> cartDetailSet = new HashSet<>();
+
   @ManyToOne
   @JoinColumn(name = "account_id")  // Khóa ngoại liên kết với bảng Account
   private Account account;

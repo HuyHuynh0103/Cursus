@@ -17,6 +17,7 @@ import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,13 +95,14 @@ public class ChapterServiceImpl implements ChapterService {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        return restTemplate.exchange(
-                ConstantUtil.HOST_URL + "/api/chapters/save",
-                HttpMethod.POST,
-                entity,
-                new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
-        ).getBody();
+            return restTemplate.exchange(
+                    ConstantUtil.HOST_URL + "/api/chapters/save",
+                    HttpMethod.POST,
+                    entity,
+                    new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
+            ).getBody();
     }
 
     // Update chapter with access token

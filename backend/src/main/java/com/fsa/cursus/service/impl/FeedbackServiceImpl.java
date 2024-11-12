@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.Impl;
+package com.fsa.cursus.service.impl;
 
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
@@ -11,7 +11,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Optional;
 
 @Service

@@ -120,8 +120,17 @@ public class LessonServiceImpl implements LessonService {
                     entity,
                     ApiResponse.class);
             return responseEntity.getBody();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (HttpClientErrorException e) {
+            // Parse response body to get the error details
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
             return null;
         }
     }
@@ -175,8 +184,17 @@ public class LessonServiceImpl implements LessonService {
                     entity,
                     ApiResponse.class);
             return responseEntity.getBody();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (HttpClientErrorException e) {
+            // Parse response body to get the error details
+            try {
+                ApiResponse errorResponse = objectMapper.readValue(e.getResponseBodyAsString(), ApiResponse.class);
+                return errorResponse;
+            } catch (IOException ioException) {
+                ioException.printStackTrace();
+                return null;
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
             return null;
         }
     }

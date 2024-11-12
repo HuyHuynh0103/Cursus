@@ -3,7 +3,6 @@ package com.fsa.cursus.service.impl;
 import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
-import com.fsa.cursus.model.response.CourseAccountResponse;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.AccountService;
@@ -17,7 +16,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +23,7 @@ import java.util.UUID;
 @Service
 public class AccountServiceImpl implements AccountService {
 
+    @Autowired
     private final AccountRepository accountRepository;
     private final MailHandler mailHandler;
     @Autowired
@@ -113,7 +112,5 @@ public class AccountServiceImpl implements AccountService {
     if (account.isPresent()) {
       accountRepository.deleteCourseAccount(accountId, courseId);
     }
-
-//    accountRepository.deleteCourseAccount(accountId, courseId);
   }
 }
