@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.impl;
+package com.fsa.cursus.service.Impl;
 import com.fsa.cursus.model.entity.Category;
 import com.fsa.cursus.model.request.CategoryRequest;
 import com.fsa.cursus.repository.CategoryRepository;
