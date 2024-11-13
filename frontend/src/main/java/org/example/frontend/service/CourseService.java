@@ -9,6 +9,8 @@ public interface CourseService{
 
     ApiResponse countAllCourses(String accessToken);
 
+    ApiResponse countAllCoursesByAccount(String accessToken);
+
     ApiResponse getCourseById(Long id, String accessToken);
 
     ApiResponse updateCourse(CourseRequest courseRequest, String accessToken);

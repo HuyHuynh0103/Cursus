@@ -55,7 +55,24 @@ public class CourseServiceImpl implements CourseService {
         HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
 
         try {
-            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE + "/count", HttpMethod.GET, httpEntity, ApiResponse.class);
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(API_URL_COURSE + "/countAllCourse", HttpMethod.GET, httpEntity, ApiResponse.class);
+
+            return responseEntity.getBody();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            return null;
+        }
+    }
+
+    @Override
+    public ApiResponse countAllCoursesByAccount(String accessToken) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(API_URL_COURSE + "/countCourseByAccount");
+
+        HttpHeaders httpHeaders = createAuthHeaders(accessToken);
+        HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);
+
+        try {
+            ResponseEntity<ApiResponse> responseEntity = restTemplate.exchange(builder.toUriString(), HttpMethod.GET, httpEntity, ApiResponse.class);
 
             return responseEntity.getBody();
         } catch (Exception ex) {

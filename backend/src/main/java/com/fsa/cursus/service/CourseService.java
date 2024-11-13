@@ -19,4 +19,8 @@ public interface CourseService {
     Course saveCourse(CourseRequest request);
 
     Set<Category> getCategoriesByCourseId(Long courseId);
+
+    Long countAllCourses();
+
+    Long countAllCoursesByAccount(Long accountId);
 }

@@ -1,4 +1,4 @@
-package com.fsa.cursus.service.Impl;
+package com.fsa.cursus.service.impl;
 
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Category;
@@ -85,5 +85,15 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public Set<Category> getCategoriesByCourseId(Long courseId) {
         return courseRepository.findCategoriesByCourseId(courseId);
+    }
+
+    @Override
+    public Long countAllCourses() {
+        return courseRepository.count();
+    }
+
+    @Override
+    public Long countAllCoursesByAccount(Long accountId) {
+        return courseRepository.countCourseByAccount(new Account(accountId));
     }
 }
