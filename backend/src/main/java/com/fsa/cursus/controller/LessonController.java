@@ -22,6 +22,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @RestController
 @RequestMapping(value = "/api/lessons")
 public class LessonController {
@@ -74,20 +77,28 @@ public class LessonController {
     public ResponseEntity<ApiResponse> updateLesson(
             @PathVariable Long lessonId,
             @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
-            @RequestPart(value = "file", required = false) MultipartFile file,
-            BindingResult bindingResult) {
+            BindingResult bindingResult,
+            @RequestPart(value = "file", required = false) MultipartFile file)
+             {
+
+        Map<String, String> errors = new HashMap<>();
+
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
 
         // Lấy lesson cần cập nhật
         Lesson existingLesson = lessonService.getLessonById(lessonId);
 
         // Cập nhật thông tin lesson từ lessonRequest
         lessonRequest.setLessonId(lessonId);
-
-        if (bindingResult.hasErrors()) {
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.setMessage("Validation Error");
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
-        }
 
         try{
             if (file != null) {
@@ -117,16 +128,32 @@ public class LessonController {
     public ResponseEntity<ApiResponse> saveLesson(
             @PathVariable Long chapterId,
             @Valid @RequestPart ("lesson") LessonRequest lessonRequest,
+            BindingResult bindingResult,
             @RequestPart(value = "file", required = false) MultipartFile file) {
+
+        Map<String, String> errors = new HashMap<>();
+
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
 
         lessonRequest.setChapterId(chapterId);
 
+        try {
         if (file != null) {
             String fileUrl = fileService.uploadVideoFile(file);
             lessonRequest.setVideo(fileUrl);
         } else {
             lessonRequest.setVideo(null);
         }
+
         ApiResponse apiResponse = new ApiResponse();
         // Save the lesson
         lessonRequest.setCreateAt(System.currentTimeMillis());
@@ -134,6 +161,18 @@ public class LessonController {
         apiResponse.ok("OK",lessonMapper.convertToDTO(createdLesson));
 
         return ResponseEntity.ok(apiResponse);
+
+        } catch (DataNotFoundException e) {
+            ApiResponse apiResponse = new ApiResponse();
+            apiResponse.setMessage(e.getMessage());
+            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private ApiResponse createApiResponse(String message, Object data) {
+        ApiResponse response = new ApiResponse();
+        response.ok(message, data);
+        return response;
     }
 }
 

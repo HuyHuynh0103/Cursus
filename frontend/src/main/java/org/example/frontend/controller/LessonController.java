@@ -189,15 +189,8 @@ public class LessonController {
                 return "redirect:/login";
             }
 
+            ApiResponse apiResponse;
             lessonRequest.setFile(file);
-
-            System.out.println("Lesson ID: " + lessonRequest.getLessonId());
-            System.out.println("Title: " + lessonRequest.getTitle());
-            System.out.println("Content: " + lessonRequest.getContent());
-            System.out.println("Video: " + lessonRequest.getVideo());
-            System.out.println("Duration: " + lessonRequest.getDuration());
-            System.out.println("Status: " + lessonRequest.isStatus());
-            System.out.println("Chapter ID: " + lessonRequest.getChapterId());
 
             if (bindingResult.hasErrors()) {
                 model.addAttribute("lesson", lessonRequest);
@@ -206,19 +199,50 @@ public class LessonController {
             }
 
             if (lessonRequest.getLessonId() != null) {
-                lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
+                apiResponse = lessonService.updateLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", true);
+                if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
+                    return "redirect:/lesson/list?chapterId=" + chapterId;
+                }
+                if (apiResponse != null) {
+                    // Handle field errors returned in the metadata
+                    Map<String, String> errors = apiResponse.getMetadata();
+                    if (errors != null) {
+                        model.addAttribute("errorTitle", errors.get("title"));
+                        model.addAttribute("errorContent", errors.get("content"));
+                        model.addAttribute("errorStatus", errors.get("status"));
+                        model.addAttribute("errorDuration", errors.get("duration"));
+                        model.addAttribute("isUpdate", true);
+                        model.addAttribute("lesson", lessonRequest);
+                    }
+                    return "lesson-update";
+                }
             } else {
-                lessonService.createLesson(lessonRequest, userLogin.getAccessToken());
+                apiResponse = lessonService.createLesson(lessonRequest, userLogin.getAccessToken());
                 model.addAttribute("isUpdate", false);
+                //If create course success, redirect to List
+                if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
+                    return "redirect:/lesson/list?chapterId=" + chapterId;
+                }
+                if (apiResponse != null) {
+                    // Handle field errors returned in the metadata
+                    Map<String, String> errors = apiResponse.getMetadata();
+                    if (errors != null) {
+                        model.addAttribute("errorTitle", errors.get("title"));
+                        model.addAttribute("errorContent", errors.get("content"));
+                        model.addAttribute("errorStatus", errors.get("status"));
+                        model.addAttribute("errorDuration", errors.get("duration"));
+                        model.addAttribute("isUpdate", false);
+                        model.addAttribute("lesson", lessonRequest);
+                    }
+                    return "lesson-update";
+                }
             }
-
         } catch (Exception e) {
             model.addAttribute("lesson", lessonRequest);
             model.addAttribute("error", "Lỗi khi lưu lesson: " + e.getMessage());
             return "lesson-update";
         }
-
         return "redirect:/lesson/list?chapterId=" + chapterId;
     }
 
