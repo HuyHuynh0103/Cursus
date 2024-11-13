@@ -40,17 +40,16 @@
                   th:text="${isUpdate != null && isUpdate ? 'Update Chapter Information' : 'Add Chapter Information'}"></h3>
             </div>
             <div class="card-body">
-              <form th:action="@{'/chapter/save'(courseId=${courseId})}" method="post" th:object="${chapter}">
+              <form action="#" th:action="@{/chapter/save}" th:object="${chapter}" method="post">
                   <input type="hidden" th:field="*{chapterId}">
-                  <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />
-
+                <input type="hidden" th:field="*{courseId}" th:value="${courseId}" />
                 <!-- Chapter Title -->
                 <div class="form-group">
                   <label for="chapterTitle">Chapter Title</label>
                   <input type="text" class="form-control" id="chapterTitle" placeholder="Enter chapter title"
                          th:field="*{title}" required>
                   <div th:if="${errorTitle}" class="text-danger" style="font-size: 13px;">
-                    <span th:errors="${errorTitle}"></span>
+                    <span th:text="${errorTitle}"></span>
                   </div>
                 </div>
 

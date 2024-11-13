@@ -83,8 +83,18 @@ public class ChapterServiceImpl implements ChapterService {
             );
 
             return responseEntity.getBody();
-        } catch (HttpClientErrorException ex) {
-            return handleClientException(ex);
+        }catch (HttpClientErrorException ex) {
+            ApiResponse errorResponse = new ApiResponse();
+            try {
+                errorResponse = new ObjectMapper().readValue(ex.getResponseBodyAsString(), ApiResponse.class);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            return errorResponse;
+        }
+
+        catch (Exception ex) {
+            return null;
         }
     }
 
@@ -113,15 +123,21 @@ public class ChapterServiceImpl implements ChapterService {
 
         HttpEntity<ChapterRequest> entity = new HttpEntity<>(chapterRequest, headers);
 
-        return restTemplate.exchange(
-                ConstantUtil.HOST_URL + "/api/chapters/save",
-                HttpMethod.PUT,
-                entity,
-                new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
-        ).getBody();
+        try {
+            ResponseEntity<ApiResponse<ChapterResponse>> responseEntity = restTemplate.exchange(
+                    API_URL_CHAPTER + "/" + chapterRequest.getChapterId(),
+                    HttpMethod.PUT,
+                    entity,
+                    new ParameterizedTypeReference<ApiResponse<ChapterResponse>>() {}
+            );
+
+            return responseEntity.getBody();
+        } catch (HttpClientErrorException ex) {
+            return handleClientException(ex);
+        } catch (Exception ex) {
+            return null;
+        }
     }
-
-
 
     // New fetchChapterDetails method
     @Override

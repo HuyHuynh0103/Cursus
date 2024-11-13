@@ -178,7 +178,7 @@ public class ChapterController {
 
     @PostMapping("/save")
     public String saveOrUpdateChapter(
-            @RequestParam("courseId") Long courseId,
+            @RequestParam Long courseId,
             @Valid @ModelAttribute ChapterRequest chapterRequest,
             BindingResult bindingResult,
             Model model,
@@ -188,55 +188,46 @@ public class ChapterController {
         if (userLogin == null) {
             return "redirect:/login";
         }
-        try {
-            chapterRequest.setCourseId(courseId);  // Gán courseId vào chapterRequest
-            ApiResponse apiResponse = new ApiResponse();
-
-            if (chapterRequest.getChapterId() != null) {
-                // If chapterId is not null, update chapter
-                apiResponse = chapterService.updateChapter(chapterRequest, userLogin.getAccessToken());
-                model.addAttribute("isUpdate", true);
-                //If create course success, redirect to List
-                if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
-                    return "redirect:/chapter/list?courseId=" + courseId;
-                } else if (apiResponse != null) {
-                    // Handle field errors returned in the metadata
-                    Map<String, String> errors = apiResponse.getMetadata();
-                    if (errors != null) {
-                        model.addAttribute("errorTitle", errors.get("title"));
-                        model.addAttribute("errorDescription", errors.get("description"));
-                        model.addAttribute("errorStatus", errors.get("status"));
-                        model.addAttribute("isUpdate", true);
-                        model.addAttribute("chapter", chapterRequest);
-                    }
-                    return "chapter-update";
-                }
-            } else {
-                apiResponse = chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
-                //If create course success, redirect to List
-                if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
-                    return "redirect:/chapter/list?courseId=" + courseId;
-                }
-                if (apiResponse != null) {
-                    // Handle field errors returned in the metadata
-                    Map<String, String> errors = apiResponse.getMetadata();
-                    if (errors != null) {
-                        model.addAttribute("errorTitle", errors.get("title"));
-                        model.addAttribute("errorDescription", errors.get("description"));
-                        model.addAttribute("errorStatus", errors.get("status"));
-                        model.addAttribute("isUpdate", false);
-                        model.addAttribute("chapter", chapterRequest);
-                    }
-                    return "chapter-update";
+        chapterRequest.setCourseId(courseId);  // Gán courseId vào chapterRequest
+        // UPDATE CHAPTER
+        if (chapterRequest.getChapterId() != null) {
+            // If chapterId is not null, update chapter
+            ApiResponse apiResponse = chapterService.updateChapter(chapterRequest, userLogin.getAccessToken());
+            model.addAttribute("isUpdate", true);
+            //If create course success, redirect to List
+            if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
+                return "redirect:/chapter/list?courseId=" + courseId;
+            } else if (apiResponse != null) {
+                // Handle field errors returned in the metadata
+                Map<String, String> errors = apiResponse.getMetadata();
+                if (errors != null) {
+                    model.addAttribute("errorTitle", errors.get("title"));
+                    model.addAttribute("errorDescription", errors.get("description"));
+                    model.addAttribute("errorStatus", errors.get("status"));
+                    model.addAttribute("isUpdate", true);
+                    model.addAttribute("chapter", chapterRequest);
                 }
             }
-
-        } catch (Exception e) {
-            model.addAttribute("chapter", chapterRequest);
-            model.addAttribute("error", "Lỗi khi lưu chapter: " + e.getMessage());
             return "chapter-update";
-
-
+        } else {
+            // CREATE NEW CHAPTER
+            ApiResponse apiResponse = chapterService.saveChapterByCourseId(courseId, chapterRequest, userLogin.getAccessToken());
+            //If create course success, redirect to List
+            if (apiResponse != null && "SUCCESS".equals(apiResponse.getStatus()) && apiResponse.getMetadata() == null) {
+                return "redirect:/chapter/list?courseId=" + courseId;
+            }
+            if (apiResponse != null) {
+                // Handle field errors returned in the metadata
+                Map<String, String> errors = apiResponse.getMetadata();
+                if (errors != null) {
+                    model.addAttribute("errorTitle", errors.get("title"));
+                    model.addAttribute("errorDescription", errors.get("description"));
+                    model.addAttribute("errorStatus", errors.get("status"));
+                    model.addAttribute("isUpdate", false);
+                    model.addAttribute("chapter", chapterRequest);
+                }
+                return "chapter-update";
+            }
         }
         return "redirect:/chapter/list?courseId=" + courseId;
     }

@@ -74,7 +74,8 @@ public class ChapterController {
     @PutMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> updateChapter(
             @Valid @RequestBody ChapterRequest chapterRequest,
-            BindingResult bindingResult) {
+            BindingResult bindingResult
+            ) {
         Map<String, String> errors = new HashMap<>();
 
         // Check if there are any validation errors from model annotations
@@ -104,7 +105,8 @@ public class ChapterController {
     public ResponseEntity<ApiResponse> saveChapter(
             @PathVariable Long courseId,
             @RequestBody @Valid ChapterRequest chapterRequest,
-            BindingResult bindingResult) {
+            BindingResult bindingResult
+            ) {
 
         ApiResponse apiResponse = new ApiResponse();
 
