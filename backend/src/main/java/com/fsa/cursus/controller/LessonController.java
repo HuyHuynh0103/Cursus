@@ -38,7 +38,7 @@ public class LessonController {
     FileService fileService;
 
     // Get lessons by chapter ID with pagination
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/chapter")
     public ResponseEntity<ApiResponse> getAllLessonsByChapterId(
             @RequestParam (required = true) Long chapterId,
@@ -55,7 +55,7 @@ public class LessonController {
     }
 
     // Lấy thông tin theo lessonID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> getLessonById(@PathVariable Long lessonId){
 

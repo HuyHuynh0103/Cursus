@@ -35,7 +35,7 @@ public class ChapterController {
     private ChapterMapper chapterMapper;
 
     // Get all chapters by course ID with pagination
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/course")
     public ResponseEntity<ApiResponse> getAllChaptersByCourseId(
             @RequestParam(required = true) Long courseId,
@@ -52,7 +52,7 @@ public class ChapterController {
     }
 
     // Lấy thông tin theo chapter ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> getChapterById(@PathVariable Long chapterId){
 
@@ -70,7 +70,7 @@ public class ChapterController {
 
 
     // Update an existing chapter by ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PutMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> updateChapter(
             @Valid @RequestBody ChapterRequest chapterRequest,
@@ -100,7 +100,7 @@ public class ChapterController {
     }
 
     // Create Chapter by Course ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse> saveChapter(
             @PathVariable Long courseId,
