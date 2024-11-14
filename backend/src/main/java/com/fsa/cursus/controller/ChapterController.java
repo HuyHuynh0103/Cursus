@@ -35,7 +35,7 @@ public class ChapterController {
     private ChapterMapper chapterMapper;
 
     // Get all chapters by course ID with pagination
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @GetMapping("/course")
     public ResponseEntity<ApiResponse> getAllChaptersByCourseId(
             @RequestParam(required = true) Long courseId,
@@ -52,8 +52,8 @@ public class ChapterController {
     }
 
     // Lấy thông tin theo chapter ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @GetMapping(value = "/{chapterId}")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+    @GetMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> getChapterById(@PathVariable Long chapterId){
 
         Chapter chapter = chapterService.getChapterById(chapterId);
@@ -70,61 +70,73 @@ public class ChapterController {
 
 
     // Update an existing chapter by ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PutMapping("/{chapterId}")
     public ResponseEntity<ApiResponse> updateChapter(
             @Valid @RequestBody ChapterRequest chapterRequest,
-            BindingResult bindingResult) {
+            BindingResult bindingResult
+            ) {
+        Map<String, String> errors = new HashMap<>();
+
+        // Check if there are any validation errors from model annotations
         if (bindingResult.hasErrors()) {
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.setMessage("Validation Error");
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
         }
-        try {
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
+
             chapterRequest.setUpdateAt(System.currentTimeMillis());
             Chapter updatedChapter = chapterService.saveChapter(chapterRequest);
 
             ApiResponse apiResponse = new ApiResponse();
-            apiResponse.ok(chapterMapper.convertToDTO(updatedChapter));
-            return new ResponseEntity<>(apiResponse, HttpStatus.OK);
-        } catch (DataNotFoundException e) {
-            ApiResponse apiResponse = new ApiResponse();
-            apiResponse.setMessage(e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
-        }
+            apiResponse.ok("OK",chapterMapper.convertToDTO(updatedChapter));
+
+        return ResponseEntity.ok(apiResponse);
+
     }
 
     // Create Chapter by Course ID
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PostMapping("/course/{courseId}")
     public ResponseEntity<ApiResponse> saveChapter(
             @PathVariable Long courseId,
             @RequestBody @Valid ChapterRequest chapterRequest,
-            BindingResult bindingResult) {
+            BindingResult bindingResult
+            ) {
 
         ApiResponse apiResponse = new ApiResponse();
 
-        if (bindingResult.hasErrors()) {
-            apiResponse.setMessage("Validation Error: " + bindingResult.getFieldErrors());
-            return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
-        }
+        //errors map
+        Map<String, String> errors = new HashMap<>();
 
-        try {
+        // Check if there are any validation errors from model annotations
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+        }
+        // If there are validation errors, return them in the response
+        if (!errors.isEmpty()) {
+            ApiResponse response = createApiResponse("Validation errors", null);
+            response.setMetadata(errors);
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+        }
             // Set the course ID in ChapterRequest from the path variable
             chapterRequest.setCourseId(courseId);
-
             chapterRequest.setCreateAt(System.currentTimeMillis());
             // Save the chapter
-            Chapter result = chapterService.saveChapter(chapterRequest);
-            apiResponse.ok(chapterMapper.convertToDTO(result));
-            return new ResponseEntity<>(apiResponse, HttpStatus.CREATED);
-        } catch (DataNotFoundException e) {
-            apiResponse.setMessage("Course not found: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            apiResponse.setMessage("Failed to save chapter: " + e.getMessage());
-            return new ResponseEntity<>(apiResponse, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+            Chapter savedChapter = chapterService.saveChapter(chapterRequest);
+            apiResponse.ok(chapterMapper.convertToDTO(savedChapter));
+
+        return ResponseEntity.ok(createApiResponse("OK", chapterMapper.convertToDTO(savedChapter)));
+
     }
 
+    private ApiResponse createApiResponse(String message, Object data) {
+        ApiResponse response = new ApiResponse();
+        response.ok(message, data);
+        return response;
+    }
 }

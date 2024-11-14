@@ -292,7 +292,5 @@ public class CourseController {
             return "error";
         }
     }
-
-
 }
 

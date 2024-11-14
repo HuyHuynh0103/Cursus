@@ -1,7 +1,13 @@
 package com.fsa.cursus.model.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
@@ -9,6 +15,8 @@ import java.io.Serializable;
 @Getter
 @Setter
 @Entity
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "lessons")
 public class Lesson implements Serializable {
 
@@ -17,9 +25,11 @@ public class Lesson implements Serializable {
   @Column(name = "lesson_id")
   private Long lessonId;
 
-  @Column(name = "title", nullable = false, length = 100)
+  @NotBlank(message = "Title cannot be blank")
+  @Column(name = "title", nullable = false, length = 150)
   private String title;
 
+  @NotBlank(message = "Content cannot be blank")
   @Column(name = "content", columnDefinition = "MEDIUMTEXT")
   private String content;
 
@@ -27,6 +37,7 @@ public class Lesson implements Serializable {
   private String video;
 
   @Column(name = "duration")  // Đơn vị: phút
+  @PositiveOrZero(message = "Duration cannot be negative")
   private int duration;
 
   @Column(name = "status")
@@ -38,6 +49,7 @@ public class Lesson implements Serializable {
   @Column(name = "updated_at")
   private long updatedAt;
 
+  @NotNull(message = "Chapter is required")
   @ManyToOne
   @JoinColumn(name = "chapter_id")  // Khóa ngoại liên kết với bảng Chapter
   private Chapter chapter;

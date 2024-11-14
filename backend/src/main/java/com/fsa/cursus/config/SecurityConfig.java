@@ -30,7 +30,6 @@ public class SecurityConfig {
     "/v3/api-docs/**",
     "/swagger-ui/**",
     "/api/public",
-    "/api/accounts",
     "/api/auth/**",
 
     // coursesURL

@@ -58,7 +58,11 @@
                 </tr>
                 <tr>
                   <th>Video</th>
-                  <td th:text="${lesson.video}"></td>
+                  <td>
+                    <video controls th:src="${lesson.video}" style="width: 100%; max-width: 600px; height: auto;">
+                      Your browser does not support the video tag.
+                    </video>
+                  </td>
                 </tr>
                 <tr>
                   <th>Duration (minutes)</th>

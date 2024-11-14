@@ -2,6 +2,7 @@ package org.example.frontend.model.response;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
 
@@ -16,6 +17,8 @@ public class LessonResponse implements Serializable {
     private String title;
     private String content;
     private String video;
+    private MultipartFile file;
+
     private int duration;
     private boolean status;
 

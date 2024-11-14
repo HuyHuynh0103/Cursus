@@ -86,4 +86,14 @@ public class CourseServiceImpl implements CourseService {
     public Set<Category> getCategoriesByCourseId(Long courseId) {
         return courseRepository.findCategoriesByCourseId(courseId);
     }
+
+    @Override
+    public Long countAllCourses() {
+        return courseRepository.count();
+    }
+
+    @Override
+    public Long countAllCoursesByAccount(Long accountId) {
+        return courseRepository.countCourseByAccount(new Account(accountId));
+    }
 }

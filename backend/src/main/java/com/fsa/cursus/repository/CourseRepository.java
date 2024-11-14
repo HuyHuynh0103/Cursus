@@ -19,4 +19,6 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     @Query("SELECT c.categorySet FROM Course c WHERE c.courseId = :courseId")
     Set<Category> findCategoriesByCourseId(@Param("courseId") Long courseId);
     Page<Course> findByAccount(Account account, Pageable pageable);
+
+    Long countCourseByAccount(Account account);
 }

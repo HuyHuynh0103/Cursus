@@ -70,6 +70,27 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/countAllCourse")
+    public ResponseEntity<ApiResponse> countAllCourse() {
+        Long count = courseService.countAllCourses();
+        ApiResponse response = new ApiResponse();
+        response.ok("Total courses: ", count);
+        return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping("/countCourseByAccount")
+    public ResponseEntity<ApiResponse> countCourseByAccount(Authentication authentication){
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        Account account = customUserDetails.getAccount();
+
+
+        Long count = courseService.countAllCoursesByAccount(account.getAccountId());
+        ApiResponse response = new ApiResponse();
+        response.ok("Total courses: ", count);
+        return ResponseEntity.ok(response);
+    }
+
   @GetMapping("/all")
   public ResponseEntity<ApiResponse> getAllCourse(@RequestParam(defaultValue = "1") Integer currentPage,
                                                   @RequestParam(defaultValue = "5") Integer size) {
