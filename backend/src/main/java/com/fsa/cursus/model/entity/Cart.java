@@ -34,7 +34,7 @@ public class Cart {
 
   @NotNull
   @Column(name = "total_price")
-  private int totalPrice;
+  private double totalPrice;
 
   @NotNull
   @Column(name = "created_at", nullable = false, updatable = false)
