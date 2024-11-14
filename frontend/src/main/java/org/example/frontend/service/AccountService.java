@@ -21,4 +21,5 @@ public interface AccountService {
     ApiResponse requestResetPassword(String email);
 
     ApiResponse resetPassword(String token, String newPassword);
+
 }

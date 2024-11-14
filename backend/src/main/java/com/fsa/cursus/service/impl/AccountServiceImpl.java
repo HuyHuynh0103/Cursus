@@ -7,6 +7,7 @@ import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.FileService;
+import com.fsa.cursus.service.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -26,14 +27,18 @@ public class AccountServiceImpl implements AccountService {
     @Autowired
     private final AccountRepository accountRepository;
     private final MailHandler mailHandler;
+
     @Autowired
     @Qualifier("cloudFileService")
     private FileService fileService;
-  @Autowired
-  private CourseRepository courseRepository;
 
+    @Autowired
+    private TokenService tokenService;
 
-  public AccountServiceImpl(AccountRepository accountRepository, MailHandler mailHandler) {
+    @Autowired
+    private CourseRepository courseRepository;
+
+    public AccountServiceImpl(AccountRepository accountRepository, MailHandler mailHandler) {
         this.accountRepository = accountRepository;
         this.mailHandler = mailHandler;
     }
@@ -50,6 +55,10 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public Account saveOrUpdate(Account account) {
+        Account existingAccount = accountRepository.findById(account.getAccountId()).orElse(null);
+        if (existingAccount != null && !existingAccount.isStatus()) {
+            tokenService.deleteTokensByUsername(existingAccount.getUsername());
+        }
         return accountRepository.save(account);
     }
 
@@ -91,26 +100,26 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public void insertCourseIntoCart(Long accountId, Long courseId) {
-      accountRepository.insertCourseIntoCart(accountId, courseId);
+        accountRepository.insertCourseIntoCart(accountId, courseId);
     }
 
-  @Override
-  public Course checkCourseIntoCart(Long accountId, Long courseId) {
-    return accountRepository.checkCourseIntoCart(accountId, courseId);
-  }
-
-  @Override
-  public List<Course> readAllCourseFromAccount(Long accountId) {
-    return accountRepository.readAllCourseFromAccount(accountId);
-  }
-
-  @Override
-  @Transactional
-  public void deleteCourseIntoCart(Long accountId, Long courseId) {
-    Optional<Account> account = accountRepository.findById(accountId);
-
-    if (account.isPresent()) {
-      accountRepository.deleteCourseAccount(accountId, courseId);
+    @Override
+    public Course checkCourseIntoCart(Long accountId, Long courseId) {
+        return accountRepository.checkCourseIntoCart(accountId, courseId);
     }
-  }
+
+    @Override
+    public List<Course> readAllCourseFromAccount(Long accountId) {
+        return accountRepository.readAllCourseFromAccount(accountId);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCourseIntoCart(Long accountId, Long courseId) {
+        Optional<Account> account = accountRepository.findById(accountId);
+
+        if (account.isPresent()) {
+            accountRepository.deleteCourseAccount(accountId, courseId);
+        }
+    }
 }

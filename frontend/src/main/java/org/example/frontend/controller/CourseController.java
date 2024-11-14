@@ -1,9 +1,12 @@
 package org.example.frontend.controller;
 
 
+import com.cloudinary.provisioning.Account;
 import jakarta.servlet.http.HttpSession;
+import org.example.frontend.handler.AccountBlockedException;
 import org.example.frontend.model.request.CourseRequest;
 import org.example.frontend.model.response.*;
+import org.example.frontend.service.AccountService;
 import org.example.frontend.service.CategoryService;
 import org.example.frontend.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,23 +31,38 @@ public class CourseController {
 
     @Autowired
     private CategoryService categoryService;
+
+
+    @Autowired
+    private AccountService accountService;  // Assuming you have an AccountService to fetch account status
+
     @GetMapping("/list")
-    public String getAllCourse(Model model, @RequestParam(required = false, defaultValue = "1") Integer currentPage,
-                                            @RequestParam(required = false, defaultValue = "5") Integer pageSize,
-                                            HttpSession session) {
+    public String getAllCourse(Model model,
+                               @RequestParam(required = false, defaultValue = "1") Integer currentPage,
+                               @RequestParam(required = false, defaultValue = "5") Integer pageSize,
+                               HttpSession session) {
         try {
+            // Retrieve the logged-in user from the session
             AuthResponse userLogin = (AuthResponse) session.getAttribute("userLogin");
+
+            // Check if the user is not logged in
             if (userLogin == null) {
                 return "redirect:/login";
             }
 
+            // Proceed with course retrieval if the account is not blocked
             ApiResponse<List<CourseResponse>> apiResponse = courseService.getAllCoursesByAccount(currentPage, pageSize, userLogin.getAccessToken());
+
+            if (apiResponse == null) {
+                throw new AccountBlockedException("Your account has been blocked.");
+            }
 
             System.out.println(apiResponse);
 
             List<CourseResponse> courseList = new ArrayList<>();
             Map<String, Object> metadata = new HashMap<>();
 
+            // Process the API response
             if (apiResponse != null) {
                 courseList = apiResponse.getPayload();
                 metadata = apiResponse.getMetadata();
@@ -56,10 +74,16 @@ public class CourseController {
             model.addAttribute("currentPage", currentPage);
             model.addAttribute("size", pageSize);
 
-            return "course-list";
-        } catch (Exception ex) {
+            return "course-list";  // Return the course list view
+
+        } catch (AccountBlockedException ex) {
+            // Handle the exception (optional, as it will be caught by @ControllerAdvice)
             ex.printStackTrace();
-            return "error";
+            return "access-banned";  // You can directly return a specific view here if needed
+        } catch (Exception ex) {
+            // Generic exception handling for other errors
+            ex.printStackTrace();
+            return "error";  // Return a general error page
         }
     }
 

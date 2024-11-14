@@ -1,4 +1,5 @@
 package com.fsa.cursus.service.impl;
+
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.request.AuthRequest;
 import com.fsa.cursus.model.request.LoginRequest;
@@ -8,6 +9,7 @@ import com.fsa.cursus.security.CustomUserDetails;
 import com.fsa.cursus.security.JwtToken;
 import com.fsa.cursus.service.AccountService;
 import com.fsa.cursus.service.AuthService;
+import com.fsa.cursus.service.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +34,9 @@ public class AuthServiceImpl implements AuthService {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
+    private TokenService tokenService;
+
     @Override
     public AuthResponse register(RegisterRequest request) {
         // new User
@@ -39,11 +44,8 @@ public class AuthServiceImpl implements AuthService {
         user.setFullName(request.getFullName());
         user.setUsername(request.getUsername().trim().toLowerCase());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setEmail(request.getEmail());
         user.setRole(request.getRole().toUpperCase());
-        user.setStatus(true);
-        user.setCreatedAt(System.currentTimeMillis());
-        user.setUpdatedAt(System.currentTimeMillis());
+        user.setStatus(false);
 
         // Save
         userService.saveOrUpdate(user);
@@ -58,39 +60,48 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse login(LoginRequest request) {
-        Account user = userService.findByUsername(request.getUsername());
-        if (user != null) {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            request.getUsername(),
-                            request.getPassword()
-                    )
-            );
+        AuthResponse authResponse = null;
+        String accessToken = null;
+        String refreshToken = null;
 
-            CustomUserDetails userSecurity = new CustomUserDetails(user);
+        try {
+            Account user = userService.findByUsername(request.getUsername());
+            if (user != null) {
+                authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
-            Map<String, Object> extraClaims = new HashMap<>();
-            extraClaims.put("fullName", user.getFullName());
-            extraClaims.put("username", user.getUsername());
-            extraClaims.put("role", user.getRole());
-            extraClaims.put("authorities", userSecurity.getAuthorities());
+                CustomUserDetails userSecurity = new CustomUserDetails(user);
 
-            String accessToken = jwtToken.generateToken(extraClaims, userSecurity);
-            String refreshToken = jwtToken.generateRefreshToken(userSecurity);
+                Map<String, Object> extraClaims = new HashMap<>();
+                extraClaims.put("fullName", user.getFullName());
+                extraClaims.put("username", user.getUsername());
+                extraClaims.put("role", user.getRole());
+                extraClaims.put("authorities", userSecurity.getAuthorities());
 
-            AuthResponse authResponse = new AuthResponse();
-            authResponse.setFullName(user.getFullName());
-            authResponse.setUsername(user.getUsername());
-            authResponse.setAvatar(user.getAvatar());
-            authResponse.setId(user.getAccountId());
-            authResponse.setRole(user.getRole());
-            authResponse.setAccessToken(accessToken);
-            authResponse.setRefreshToken(refreshToken);
+                accessToken = jwtToken.generateToken(extraClaims, userSecurity);
+                refreshToken = jwtToken.generateRefreshToken(userSecurity);
 
-            return authResponse;
+                authResponse = new AuthResponse();
+                authResponse.setFullName(user.getFullName());
+                authResponse.setUsername(user.getUsername());
+                authResponse.setRole(user.getRole());
+                authResponse.setAccessToken(accessToken);
+                authResponse.setRefreshToken(refreshToken);
+
+                return authResponse;
+            }
+        } catch (Exception ex) {
+            return null;
+        } finally {
+            if (accessToken != null) {
+                tokenService.saveAccessToken(accessToken, request.getUsername());
+            }
+
+            if (refreshToken != null) {
+                tokenService.saveRefreshToken(refreshToken, request.getUsername());
+            }
         }
 
-        return null;
+        return authResponse;
     }
 
     @Override

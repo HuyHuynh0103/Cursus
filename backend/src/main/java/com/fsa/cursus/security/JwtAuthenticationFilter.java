@@ -1,6 +1,7 @@
 package com.fsa.cursus.security;
 
 import com.fsa.cursus.exception.InvalidTokenException;
+import com.fsa.cursus.service.TokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,6 +26,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private UserDetailsService userDetailsService;
 
+    @Autowired
+    private TokenService tokenService;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -48,10 +52,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // Lấy username từ chuỗi JWT
             jwt = authHeader.substring(7);
-            username = jwtToken.extractUsername(jwt);
+            if (!tokenService.isAccessTokenValid(jwt)) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Token is invalid");
+                return;
+            }
 
+            // Lấy username từ chuỗi JWT
+            username = jwtToken.extractUsername(jwt);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 // Lấy thông tin người dùng
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
