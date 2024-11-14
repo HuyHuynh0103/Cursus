@@ -3,6 +3,7 @@ package com.fsa.cursus.controller;
 import com.fsa.cursus.model.entity.*;
 import com.fsa.cursus.model.mapper.AccountMapper;
 import com.fsa.cursus.model.request.CartDetailRequest;
+import com.fsa.cursus.model.request.CourseAccountRequest;
 import com.fsa.cursus.model.response.*;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CartRepository;
@@ -181,6 +182,29 @@ public class CartController {
     ApiResponse apiResponse = new ApiResponse();
     List<CartSavedResponse> rsList = cartService.getAllCartFromAccount(accountId);
     apiResponse.ok(rsList);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @DeleteMapping("/delete-cart/{accountId}")
+  public ResponseEntity<ApiResponse> deleteCartFromAccount(@PathVariable("accountId") Long accountId) {
+    ApiResponse apiResponse = new ApiResponse();
+    cartService.deleteCartFromAccount(accountId);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @GetMapping("/check-course-has-bought")
+  public ResponseEntity<ApiResponse> checkCourseHasBought(@RequestParam Long accountId, @RequestParam Long courseId) {
+    ApiResponse apiResponse = new ApiResponse();
+    boolean isBought = cartService.checkCourseHasBought(accountId, courseId);
+    apiResponse.ok(isBought);
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
+
+  @PostMapping("/purchase-cart/{accountId}")
+  public ResponseEntity<ApiResponse> purchaseCart(@PathVariable("accountId") Long accountId) {
+    ApiResponse apiResponse = new ApiResponse();
+    PurchaseResponse purchaseResponse = cartService.purchaseCourse(accountId);
+    apiResponse.ok(purchaseResponse);
     return new ResponseEntity<>(apiResponse, HttpStatus.OK);
   }
 

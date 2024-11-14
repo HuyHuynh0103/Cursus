@@ -13,6 +13,7 @@ import com.fsa.cursus.repository.CartDetailRepository;
 import com.fsa.cursus.repository.CartRepository;
 import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.CartDetailService;
+import com.fsa.cursus.service.CourseService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +38,9 @@ public class CartDetailServiceImpl implements CartDetailService {
 
   @Autowired
   private CourseRepository courseRepository;
+
+  @Autowired
+  private CourseService courseService;
 
   /*
   *
@@ -96,7 +100,9 @@ public class CartDetailServiceImpl implements CartDetailService {
       courseResponse.setTotalDuration(cartDetail.getCourse().getTotalDuration());
 
       AccountResponse accountResponse = new AccountResponse();
-      accountResponse.setFullName(cartDetail.getAccount().getFullName());
+      Course course = courseService.getCourseById(cartDetail.getCourse().getCourseId());
+
+      accountResponse.setFullName(course.getAccount().getFullName());
 
       courseResponse.setAccount(accountResponse);
       rsList.add(courseResponse);

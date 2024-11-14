@@ -22,5 +22,4 @@ public class ChapterResponse implements Serializable {
 
     private long createdAt;
     private long updatedAt;
-//    private List<LessonResponse> lessons = new ArrayList<>();
 }
