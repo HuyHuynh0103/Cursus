@@ -14,4 +14,9 @@ public class ErrorController {
         return "access-denied";
     }
 
+    // view 403 page
+    @GetMapping("/banned")
+    public String viewForbidden(Model model) {
+        return "access-banned";
+    }
 }

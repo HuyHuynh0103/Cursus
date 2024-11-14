@@ -18,13 +18,11 @@ public interface AccountService {
     Account getAccountById(Long accountId);
     Long countAllAccount();
     void resetPassword(String email);
-    Account findByResetToken(String resetToken);
-
     void insertCourseIntoCart(Long accountId, Long courseId);
     Course checkCourseIntoCart(Long accountId, Long courseId);
-
     List<Course> readAllCourseFromAccount(Long accountId);
-
     void deleteCourseIntoCart(Long accountId, Long courseId);
+    Account findByResetToken(String resetToken);
+
 }
 
