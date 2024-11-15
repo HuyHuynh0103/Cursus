@@ -5,6 +5,8 @@
 <head>
   <meta charset="UTF-8">
   <title th:text="${isUpdate != null && isUpdate ? 'Update Lesson' : 'Add Lesson'}"></title>
+<!--  defer allow JS stay inside head-->
+  <script th:src="@{/js/lesson-form.js}" defer></script>
 </head>
 
 <body>
