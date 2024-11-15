@@ -84,6 +84,7 @@ public class AuthServiceImpl implements AuthService {
                 authResponse.setFullName(user.getFullName());
                 authResponse.setUsername(user.getUsername());
                 authResponse.setRole(user.getRole());
+                authResponse.setId(user.getAccountId());
                 authResponse.setAccessToken(accessToken);
                 authResponse.setRefreshToken(refreshToken);
 
