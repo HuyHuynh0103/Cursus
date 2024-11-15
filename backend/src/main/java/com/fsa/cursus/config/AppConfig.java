@@ -20,8 +20,9 @@ public class AppConfig implements WebMvcConfigurer {
   @Override
   public void addCorsMappings(CorsRegistry registry) {
     registry.addMapping("/**")
-            .allowedOrigins("**")
-            .allowedMethods("**")
-            .allowCredentials(false);
+      .allowedOrigins("http://localhost:5173")
+      .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+      .allowedHeaders("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With")
+      .allowCredentials(true);
   }
 }
