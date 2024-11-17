@@ -49,6 +49,9 @@ public class SecurityConfig {
 
             // chapterURL
             "/api/chapters/**",
+
+            // lessons
+            "/api/lessons/**"
     };
 
     @Autowired

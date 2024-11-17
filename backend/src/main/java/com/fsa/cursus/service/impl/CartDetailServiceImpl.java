@@ -1,12 +1,10 @@
 package com.fsa.cursus.service.impl;
 
-import com.fsa.cursus.model.entity.Account;
-import com.fsa.cursus.model.entity.Cart;
-import com.fsa.cursus.model.entity.CartDetail;
-import com.fsa.cursus.model.entity.Course;
+import com.fsa.cursus.model.entity.*;
 import com.fsa.cursus.model.request.CartDetailRequest;
 import com.fsa.cursus.model.response.AccountResponse;
 import com.fsa.cursus.model.response.CartDetailResponse;
+import com.fsa.cursus.model.response.CategoryResponse;
 import com.fsa.cursus.model.response.CourseResponse;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CartDetailRepository;
@@ -98,7 +96,21 @@ public class CartDetailServiceImpl implements CartDetailService {
       courseResponse.setImage(cartDetail.getCourse().getImage());
       courseResponse.setSummary(cartDetail.getCourse().getSummary());
       courseResponse.setTotalDuration(cartDetail.getCourse().getTotalDuration());
+      courseResponse.setPrice(cartDetail.getCourse().getPrice());
 
+      // set category
+      Set<CategoryResponse> categoryResponseSet = new HashSet<>();
+      for (Category c : cartDetail.getCourse().getCategorySet()) {
+        CategoryResponse categoryResponse = new CategoryResponse();
+        categoryResponse.setCategoryId(c.getCategoryId());
+        categoryResponse.setCategoryName(c.getCategoryName());
+        categoryResponse.setCategoryStatus(c.getCategoryStatus());
+        categoryResponseSet.add(categoryResponse);
+      }
+
+      courseResponse.setCategories(categoryResponseSet);
+
+      // set account
       AccountResponse accountResponse = new AccountResponse();
       Course course = courseService.getCourseById(cartDetail.getCourse().getCourseId());
 
