@@ -32,64 +32,65 @@ import java.util.Set;
 @RequestMapping("/api/courses")
 public class CourseController {
 
-    @Autowired
-    CourseService courseService;
+  @Autowired
+  CourseService courseService;
 
-    @Autowired
-    CourseMapper courseMapper;
+  @Autowired
+  CourseMapper courseMapper;
 
-    @Autowired
-    FileService fileService;
-//     Get course by Account
+  @Autowired
+  FileService fileService;
+
+  //     Get course by Account
 //    If admin => get all course, else get courses by instructor
 //    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @GetMapping("/account-courses")
-    public ResponseEntity<ApiResponse> getByAccount(@RequestParam(defaultValue = "1") Integer currentPage,
-                                                    @RequestParam(defaultValue = "5") Integer size, Authentication authentication
-                                                    ) {
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = customUserDetails.getAccount();
+  @GetMapping("/account-courses")
+  public ResponseEntity<ApiResponse> getByAccount(@RequestParam(defaultValue = "1") Integer currentPage,
+                                                  @RequestParam(defaultValue = "5") Integer size, Authentication authentication
+  ) {
+    CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+    Account account = customUserDetails.getAccount();
 
-        Pageable pageable = PageRequest.of(currentPage - 1, size);
-        Page<Course> coursePage = null;
-        //If user is Admin => get all courses, else get course by Instructor
-        if (account.getRole().equals("ADMIN") || account.getRole().equals("STUDENT")){
-            coursePage = courseService.getAllCourses(pageable);
-        }else {
-            coursePage = courseService.getByAccount(account.getAccountId(), pageable);
-        }
-
-        ApiResponse response = new ApiResponse();
-
-        response.ok("OK", courseMapper.toCourse(coursePage.getContent()));
-        response.setPaginationMetadata(coursePage.getTotalElements(),
-                coursePage.getTotalPages(),
-                coursePage.getNumber(),
-                coursePage.getSize());
-
-        return ResponseEntity.ok(response);
+    Pageable pageable = PageRequest.of(currentPage - 1, size);
+    Page<Course> coursePage = null;
+    //If user is Admin => get all courses, else get course by Instructor
+    if (account.getRole().equals("ADMIN") || account.getRole().equals("STUDENT")) {
+      coursePage = courseService.getAllCourses(pageable);
+    } else {
+      coursePage = courseService.getByAccount(account.getAccountId(), pageable);
     }
 
-    @GetMapping("/countAllCourse")
-    public ResponseEntity<ApiResponse> countAllCourse() {
-        Long count = courseService.countAllCourses();
-        ApiResponse response = new ApiResponse();
-        response.ok("Total courses: ", count);
-        return ResponseEntity.ok(response);
-    }
+    ApiResponse response = new ApiResponse();
+
+    response.ok("OK", courseMapper.toCourse(coursePage.getContent()));
+    response.setPaginationMetadata(coursePage.getTotalElements(),
+      coursePage.getTotalPages(),
+      coursePage.getNumber(),
+      coursePage.getSize());
+
+    return ResponseEntity.ok(response);
+  }
+
+  @GetMapping("/countAllCourse")
+  public ResponseEntity<ApiResponse> countAllCourse() {
+    Long count = courseService.countAllCourses();
+    ApiResponse response = new ApiResponse();
+    response.ok("Total courses: ", count);
+    return ResponseEntity.ok(response);
+  }
 
 
-    @GetMapping("/countCourseByAccount")
-    public ResponseEntity<ApiResponse> countCourseByAccount(Authentication authentication){
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = customUserDetails.getAccount();
+  @GetMapping("/countCourseByAccount")
+  public ResponseEntity<ApiResponse> countCourseByAccount(Authentication authentication) {
+    CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+    Account account = customUserDetails.getAccount();
 
 
-        Long count = courseService.countAllCoursesByAccount(account.getAccountId());
-        ApiResponse response = new ApiResponse();
-        response.ok("Total courses: ", count);
-        return ResponseEntity.ok(response);
-    }
+    Long count = courseService.countAllCoursesByAccount(account.getAccountId());
+    ApiResponse response = new ApiResponse();
+    response.ok("Total courses: ", count);
+    return ResponseEntity.ok(response);
+  }
 
   @GetMapping("/all")
   public ResponseEntity<ApiResponse> getAllCourse(@RequestParam(defaultValue = "1") Integer currentPage,
@@ -111,97 +112,102 @@ public class CourseController {
   }
 
 
+  //    save course
+  @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+  @PostMapping
+  public ResponseEntity<ApiResponse> saveCourse(@Valid @RequestPart("course") CourseRequest courseRequest,
+                                                BindingResult bindingResult,
+                                                @RequestPart(value = "file", required = false) MultipartFile file,
+                                                Authentication authentication) {
+    //errors map
+    Map<String, String> errors = new HashMap<>();
 
-//    save course
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
-    @PostMapping
-    public ResponseEntity<ApiResponse> saveCourse(@Valid @RequestPart("course") CourseRequest courseRequest,
+    // Check if there are any validation errors from model annotations
+    if (bindingResult.hasErrors()) {
+      bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+    }
+    // If there are validation errors, return them in the response
+    if (!errors.isEmpty()) {
+      ApiResponse response = createApiResponse("Validation errors", null);
+      response.setMetadata(errors);
+      return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    if (file != null) {
+      String fileUrl = fileService.uploadFile(file);
+      courseRequest.setImage(fileUrl);
+    }
+    CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+    Account account = customUserDetails.getAccount();
+    // set Id of Instructor for newly create course
+    courseRequest.setTeacherId(account.getAccountId());
+
+    courseRequest.setCreateAt(System.currentTimeMillis());
+    Course savedCourse = courseService.saveCourse(courseRequest);
+    return ResponseEntity.ok(createApiResponse("OK", courseMapper.toCourse(savedCourse)));
+  }
+
+  //  Get course by id
+  @GetMapping("/detail/{courseId}")
+  public ResponseEntity<ApiResponse> getByCourseId(@PathVariable Long courseId) {
+
+    Course course = courseService.getCourseById(courseId);
+    Set<Category> categorySet = course.getCategorySet();
+    ApiResponse response = new ApiResponse();
+    if (course != null) {
+      response.ok("OK", courseMapper.toCourse(course));
+    } else {
+      response.ok("Course cannot be found", HttpStatus.NOT_FOUND);
+    }
+
+    return ResponseEntity.ok(response);
+  }
+
+  //  Update existing course
+  @PutMapping("/id/{courseId}")
+  public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId,
+                                                  @Valid @RequestPart("course") CourseRequest courseRequest,
                                                   BindingResult bindingResult,
-                                                  @RequestPart(value = "file", required = false) MultipartFile file,
-                                                  Authentication authentication) {
-        //errors map
-        Map<String, String> errors = new HashMap<>();
+                                                  @RequestPart(value = "file", required = false) MultipartFile file) {
+    Map<String, String> errors = new HashMap<>();
 
-        // Check if there are any validation errors from model annotations
-        if (bindingResult.hasErrors()) {
-            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
-        }
-        // If there are validation errors, return them in the response
-        if (!errors.isEmpty()) {
-            ApiResponse response = createApiResponse("Validation errors", null);
-            response.setMetadata(errors);
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
-        if (file != null) {
-            String fileUrl = fileService.uploadFile(file);
-            courseRequest.setImage(fileUrl);
-        }
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = customUserDetails.getAccount();
-        // set Id of Instructor for newly create course
-        courseRequest.setTeacherId(account.getAccountId());
-
-        courseRequest.setCreateAt(System.currentTimeMillis());
-        Course savedCourse = courseService.saveCourse(courseRequest);
-        return ResponseEntity.ok(createApiResponse("OK", courseMapper.toCourse(savedCourse)));
+    // Check if there are any validation errors from model annotations
+    if (bindingResult.hasErrors()) {
+      bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
+    }
+    // If there are validation errors, return them in the response
+    if (!errors.isEmpty()) {
+      ApiResponse response = createApiResponse("Validation errors", null);
+      response.setMetadata(errors);
+      return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
-//  Get course by id
-    @GetMapping("/detail/{courseId}")
-    public  ResponseEntity<ApiResponse> getByCourseId(@PathVariable Long courseId) {
+    Course updatedCourse = courseService.getCourseById(courseId);
+    courseRequest.setCourseId(courseId);
 
-        Course course = courseService.getCourseById(courseId);
-        Set<Category> categorySet = course.getCategorySet();
-        ApiResponse response = new ApiResponse();
-        if (course != null) {
-            response.ok("OK", courseMapper.toCourse(course));
-        }else {
-            response.ok("Course cannot be found", HttpStatus.NOT_FOUND);
-        }
 
-        return ResponseEntity.ok(response);
+    if (file != null) {
+      String fileUrl = fileService.uploadFile(file);
+      courseRequest.setImage(fileUrl);
     }
+    courseRequest.setUpdateAt(System.currentTimeMillis());
+    courseService.saveCourse(courseRequest);
 
-//  Update existing course
-    @PutMapping("/id/{courseId}")
-    public ResponseEntity<ApiResponse> updateCourse(@PathVariable Long courseId,
-                                                    @Valid @RequestPart("course") CourseRequest courseRequest,
-                                                    BindingResult bindingResult,
-                                                    @RequestPart(value = "file", required = false) MultipartFile file) {
-        Map<String, String> errors = new HashMap<>();
+    ApiResponse response = new ApiResponse();
+    response.ok("OK", courseMapper.toCourse(updatedCourse));
 
-        // Check if there are any validation errors from model annotations
-        if (bindingResult.hasErrors()) {
-            bindingResult.getFieldErrors().forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
-        }
-        // If there are validation errors, return them in the response
-        if (!errors.isEmpty()) {
-            ApiResponse response = createApiResponse("Validation errors", null);
-            response.setMetadata(errors);
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
-        }
+    return ResponseEntity.ok(response);
+  }
 
-        Course updatedCourse = courseService.getCourseById(courseId);
-        courseRequest.setCourseId(courseId);
+  @GetMapping("/get-chapter-and-lessons/{courseId}")
+  public ResponseEntity<ApiResponse> getChapterAndLessons(@PathVariable Long courseId) {
+    ApiResponse apiResponse = new ApiResponse();
 
+    return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+  }
 
-
-
-        if (file != null) {
-            String fileUrl = fileService.uploadFile(file);
-            courseRequest.setImage(fileUrl);
-        }
-        courseRequest.setUpdateAt(System.currentTimeMillis());
-        courseService.saveCourse(courseRequest);
-
-        ApiResponse response = new ApiResponse();
-        response.ok("OK", courseMapper.toCourse(updatedCourse));
-
-        return ResponseEntity.ok(response);
-    }
-    private ApiResponse createApiResponse(String message, Object data) {
-        ApiResponse response = new ApiResponse();
-        response.ok(message, data);
-        return response;
-    }
+  private ApiResponse createApiResponse(String message, Object data) {
+    ApiResponse response = new ApiResponse();
+    response.ok(message, data);
+    return response;
+  }
 }

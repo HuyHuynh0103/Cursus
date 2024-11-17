@@ -18,8 +18,6 @@ public class FilterServiceImpl implements FilterService {
   * Injections
   *
   * */
-  @Autowired
-  private CourseRepository courseRepository;
 
   @Autowired
   private FilterRepository filterRepository;

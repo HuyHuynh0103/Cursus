@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/api")
 public class FilterController {
 
   /*
@@ -39,7 +40,7 @@ public class FilterController {
     @PathVariable Integer totalPage
   ) {
     ApiResponse apiResponse = new ApiResponse();
-    Pageable pageable = PageRequest.of(page, totalPage);
+    Pageable pageable = PageRequest.of(page - 1, totalPage);
 
     // setting for name
     StringBuilder courseName = new StringBuilder();
