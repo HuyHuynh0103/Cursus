@@ -3,6 +3,7 @@ package com.fsa.cursus.service.impl;
 import com.fsa.cursus.handle.MailHandler;
 import com.fsa.cursus.model.entity.Account;
 import com.fsa.cursus.model.entity.Course;
+import com.fsa.cursus.model.request.CourseAccountRequest;
 import com.fsa.cursus.repository.AccountRepository;
 import com.fsa.cursus.repository.CourseRepository;
 import com.fsa.cursus.service.AccountService;
@@ -99,8 +100,33 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
-    public void insertCourseIntoCart(Long accountId, Long courseId) {
-        accountRepository.insertCourseIntoCart(accountId, courseId);
+    public String insertCourseIntoCart(Long accountId, Long courseId) {
+        Optional<Course> course = courseRepository.findById(courseId);
+        Optional<Account> account = accountRepository.findById(accountId);
+
+        StringBuilder result = new StringBuilder();
+
+        // Success
+        if (course.isPresent() && account.isPresent()) {
+          accountRepository.insertCourseIntoCart(accountId, courseId);
+          result.append("Add course to cart successful");
+        } else {
+
+          // Error
+          if (course.isEmpty()) {
+            result.append("Course not found");
+          }
+
+          if (account.isEmpty()) {
+            if (result.isEmpty()) {
+              result.append("Account not found");
+            } else {
+              result.append(", ").append("Account not found");
+            }
+          }
+        }
+
+        return result.toString();
     }
 
     @Override

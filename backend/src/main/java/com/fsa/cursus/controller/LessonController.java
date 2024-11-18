@@ -72,7 +72,7 @@ public class LessonController {
     }
 
     // Cập nhật thông tin của lesson
-    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
+//    @PreAuthorize("hasAnyRole('INSTRUCTOR', 'ADMIN')")
     @PutMapping("/{lessonId}")
     public ResponseEntity<ApiResponse> updateLesson(
             @PathVariable Long lessonId,

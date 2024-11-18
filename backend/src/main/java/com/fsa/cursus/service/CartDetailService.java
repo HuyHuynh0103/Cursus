@@ -10,5 +10,6 @@ import java.util.List;
 public interface CartDetailService {
 
   List<CartDetailResponse> saveCartDetail(Long accountId, Long cartId, List<CartDetailRequest> cartDetailRequestList);
+
   List<CourseResponse> getAllCourseFromAccount(Long accountId);
 }

@@ -41,11 +41,20 @@ public class SecurityConfig {
             "/api/accounts/request-reset-password/**",
             "/api/accounts/reset-password/**",
 
+            // category
+            "/api/categories/all",
+
             // cartURL
             "/api/cart/**",
 
             // chapterURL
             "/api/chapters/**",
+
+            // lessons
+            "/api/lessons/**",
+
+            // filter
+            "/api/filter/**"
     };
 
     @Autowired
