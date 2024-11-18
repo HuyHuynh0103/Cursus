@@ -56,8 +56,8 @@ public class CartController {
    * */
   @PostMapping("/add-to-cart")
   public ResponseEntity<ApiResponse> insertCourseIntoCart(@RequestParam Long accountId, @RequestParam Long courseId) {
-    accountService.insertCourseIntoCart(accountId, courseId);
-    return ResponseEntity.ok(createApiResponse("Add course successfully", null));
+    String result = accountService.insertCourseIntoCart(accountId, courseId);
+    return ResponseEntity.ok(createApiResponse(result, null));
   }
 
   @GetMapping("/check-cart")

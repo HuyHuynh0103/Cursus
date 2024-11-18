@@ -51,7 +51,10 @@ public class SecurityConfig {
             "/api/chapters/**",
 
             // lessons
-            "/api/lessons/**"
+            "/api/lessons/**",
+
+            // filter
+            "/api/filter/**"
     };
 
     @Autowired

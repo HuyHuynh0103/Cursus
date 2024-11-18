@@ -11,18 +11,29 @@ import java.util.List;
 
 public interface AccountService {
 
-    Account findByUsername(String username);
-    Account findByEmail(String email);
-    Account saveOrUpdate(Account account);
-    Page<Account> getAllAccount(Pageable pageable);
-    Account getAccountById(Long accountId);
-    Long countAllAccount();
-    void resetPassword(String email);
-    void insertCourseIntoCart(Long accountId, Long courseId);
-    Course checkCourseIntoCart(Long accountId, Long courseId);
-    List<Course> readAllCourseFromAccount(Long accountId);
-    void deleteCourseIntoCart(Long accountId, Long courseId);
-    Account findByResetToken(String resetToken);
+  Account findByUsername(String username);
+
+  Account findByEmail(String email);
+
+  Account saveOrUpdate(Account account);
+
+  Page<Account> getAllAccount(Pageable pageable);
+
+  Account getAccountById(Long accountId);
+
+  Long countAllAccount();
+
+  void resetPassword(String email);
+
+  String insertCourseIntoCart(Long accountId, Long courseId);
+
+  Course checkCourseIntoCart(Long accountId, Long courseId);
+
+  List<Course> readAllCourseFromAccount(Long accountId);
+
+  void deleteCourseIntoCart(Long accountId, Long courseId);
+
+  Account findByResetToken(String resetToken);
 
 }
 
