@@ -89,4 +89,7 @@ public class Course implements Serializable {
   public Course(Long courseId) {
     this.courseId = courseId;
   }
+
+  public Course(long l, String testCourse, String test, Object o, String test1, int i, double v, long l1, long l2) {
+  }
 }
